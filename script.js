@@ -34,6 +34,93 @@ function fit() {
 }
 addEventListener("resize", fit);
 
+// Logika geser carousel how to
+const slider = document.querySelector('.langkah-pemesanan-geser-horizontal');
+const paginationContainer = document.getElementById('pagination');
+/*
+for (let i = 0; i<5; i++){
+  const dot = document.createElement('button');
+  dot.classList.add('dot');
+  dot.setAttribute('aria-label', 'Slide ${i+1}');
+
+  if (index === 0) dot.classList.add('active');
+}
+*/
+//const dots = document.quesrySelectorAll('.dot') ;
+
+let isDown = false;
+let startX;
+let scrollLeft;
+
+/*
+function updateDots(){
+  //ambil lebar 1 card + gap antar card
+  const cardStyle = window.getComputedStyle(card);
+  const cardMarginRight = parseInt(cardStyle.marginRight) || 0;
+
+  const sliderStyle = window.getComputedStyle(slider);
+  const sliderGap = parseInt(sliderStyle.gap) || 0;
+
+  const itemWidth = card.offsetWidth + Math.max(cardMarginRight, sliderGap);
+
+  // Hitung indeks slide aktif berdasarkan posisi scroll yang dibulatkan
+  const activeIndex = Math.round(slider.scrollLeft / itemWidth);
+
+  // Perbarui class active pada dot
+  dots.forEach((dot, index) => {
+    if (index === activeIndex) {
+      dot.classList.add('active');
+    } else {
+      dot.classList.remove('active');
+    }
+  });
+}
+// Event Listener Scroll
+slider.addEventListener('scroll', updateDots);
+
+dots.forEach((dot, index) => {
+  dot.addEventListener('click', () => {
+    if (!card) return;
+    const cardStyle = window.getComputedStyle(card);
+    const cardMarginRight = parseInt(cardStyle.marginRight) || 0;
+    const sliderStyle = window.getComputedStyle(slider);
+    const sliderGap = parseInt(sliderStyle.gap) || 0;
+    const itemWidth = card.offsetWidth + Math.max(cardMarginRight, sliderGap);
+
+    // Scroll ke posisi card sesuai dot yang diklik dengan animasi smooth
+    slider.scrollTo({
+      left: index * itemWidth,
+      behavior: 'smooth'
+    });
+  });
+});
+*/
+slider.addEventListener('mousedown', (e) => {
+  isDown = true;
+  slider.style.cursor = 'grabbing';
+  startX = e.pageX - slider.offsetLeft;
+  scrollLeft = slider.scrollLeft;
+});
+
+slider.addEventListener('mouseleave', () => {
+  isDown = false;
+  slider.style.cursor = 'grab';
+});
+
+slider.addEventListener('mouseup', () => {
+  isDown = false;
+  slider.style.cursor = 'grab';
+});
+
+slider.addEventListener('mousemove', (e) => {
+  if (!isDown) return;
+  e.preventDefault();
+  const x = e.pageX - slider.offsetLeft;
+  const walk = (x - startX) * 1.5; // Kecepatan geser
+  slider.scrollLeft = scrollLeft - walk;
+});
+slider.style.cursor = 'grab';
+
 /* ---------- 3. Dekorasi ----------
    a) Garis retro: isi tiap <div class="retro-line*"> dengan kotak 14px selang-seling atas/bawah,
       jumlahnya mengikuti lebar elemen (1680px -> 120 kotak, 420px -> 30 kotak). */
@@ -65,6 +152,8 @@ function startMarquee() {
                   { duration: unitWidth / 70 * 1000, iterations: Infinity, easing: "linear" });
   });
 }
+
+
 
 /* ---------- 4. Navigasi ---------- */
 function scrollToSection(key) {

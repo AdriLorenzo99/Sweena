@@ -1849,6 +1849,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 362px;
   height: 204px;
   overflow: hidden;
+  
 }
 
 .lima-langkah-pemesanan {
@@ -2355,12 +2356,31 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
+/*dot indicator buat how to*/
 .dot-indicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  
   left: 156px;
   top: 896px;
-  width: 72px;
+  width: 80px;
   height: 7px;
   overflow: hidden;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  background-color: #a9cde8;
+  border-radius: 50%;
+  transition: width 0.3s ease;
+}
+
+.dot.active{
+  width: 22px;
+  height: 5px;
 }
 
 .rectangle-31-2 {
@@ -2400,7 +2420,7 @@ input, textarea { font: inherit; color: inherit; }
 }
 
 .ellipse-4 {
-  left: 65px;
+  left: 67px;
   top: 0;
   width: 7px;
   height: 7px;
