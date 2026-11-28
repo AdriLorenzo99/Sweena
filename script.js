@@ -36,65 +36,13 @@ addEventListener("resize", fit);
 
 // Logika geser carousel how to
 const slider = document.querySelector('.langkah-pemesanan-geser-horizontal');
-const paginationContainer = document.getElementById('pagination');
-/*
-for (let i = 0; i<5; i++){
-  const dot = document.createElement('button');
-  dot.classList.add('dot');
-  dot.setAttribute('aria-label', 'Slide ${i+1}');
-
-  if (index === 0) dot.classList.add('active');
-}
-*/
-//const dots = document.quesrySelectorAll('.dot') ;
+const slides = document.querySelectorAll('.lima-langkah-pemesanan > div');
+const dots = document.querySelectorAll('.dot-indicator .dot ')
 
 let isDown = false;
 let startX;
 let scrollLeft;
-
-/*
-function updateDots(){
-  //ambil lebar 1 card + gap antar card
-  const cardStyle = window.getComputedStyle(card);
-  const cardMarginRight = parseInt(cardStyle.marginRight) || 0;
-
-  const sliderStyle = window.getComputedStyle(slider);
-  const sliderGap = parseInt(sliderStyle.gap) || 0;
-
-  const itemWidth = card.offsetWidth + Math.max(cardMarginRight, sliderGap);
-
-  // Hitung indeks slide aktif berdasarkan posisi scroll yang dibulatkan
-  const activeIndex = Math.round(slider.scrollLeft / itemWidth);
-
-  // Perbarui class active pada dot
-  dots.forEach((dot, index) => {
-    if (index === activeIndex) {
-      dot.classList.add('active');
-    } else {
-      dot.classList.remove('active');
-    }
-  });
-}
-// Event Listener Scroll
-slider.addEventListener('scroll', updateDots);
-
-dots.forEach((dot, index) => {
-  dot.addEventListener('click', () => {
-    if (!card) return;
-    const cardStyle = window.getComputedStyle(card);
-    const cardMarginRight = parseInt(cardStyle.marginRight) || 0;
-    const sliderStyle = window.getComputedStyle(slider);
-    const sliderGap = parseInt(sliderStyle.gap) || 0;
-    const itemWidth = card.offsetWidth + Math.max(cardMarginRight, sliderGap);
-
-    // Scroll ke posisi card sesuai dot yang diklik dengan animasi smooth
-    slider.scrollTo({
-      left: index * itemWidth,
-      behavior: 'smooth'
-    });
-  });
-});
-*/
+if (slider){
 slider.addEventListener('mousedown', (e) => {
   isDown = true;
   slider.style.cursor = 'grabbing';
@@ -120,6 +68,36 @@ slider.addEventListener('mousemove', (e) => {
   slider.scrollLeft = scrollLeft - walk;
 });
 slider.style.cursor = 'grab';
+}
+
+const observerOptions = {
+  root: slider,
+  threshold: 0.6 // Trigger saat 60% slide terlihat di dalam container
+};
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      const index = Array.from(slides).indexOf(entry.target);
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === index);
+      });
+    }
+  });
+}, observerOptions);
+
+slides.forEach((slide) => observer.observe(slide));
+
+//buat navigasi klik dot
+dots.forEach((dot, index) => {
+  dot.addEventListener('click', () => {
+    slides[index].scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'start'
+    });
+  });
+});
 
 /* ---------- 3. Dekorasi ----------
    a) Garis retro: isi tiap <div class="retro-line*"> dengan kotak 14px selang-seling atas/bawah,
@@ -250,6 +228,7 @@ function fillRow(row, item) {
   $$('[data-bind="image"]', row).forEach(el => (el.style.backgroundImage = `url(${item.image})`));
   $$("[data-action]", row).forEach(el => (el.dataset.id = item.id));
 }
+
 function renderRegion(slot) {
   const rowH = +slot.dataset.rowH, gap = +slot.dataset.gap, template = $("template", slot), empty = $(".items-empty", slot);
   $$(".item-clone", slot).forEach(el => el.remove());
@@ -263,15 +242,25 @@ function renderRegion(slot) {
   slot.style.height = height + "px";
   deltas[slot.dataset.region] = height - rowH;
 }
+//Untuk merender counting di keranjang
 function renderCount() {
   const count = Cart.count();
   $$('[data-bind="count"]').forEach(el => (el.textContent = count > 99 ? "99+" : count)); /* angka lama (timpaan "1" di HTML) diganti total sebenarnya */
-  $$('[data-bind="count"], [data-bind="badge"]').forEach(el => (el.hidden = count === 0));
+  $$('[data-bind="count"], [data-bind="badge"]').forEach(el => {
+    if (count <= 0){
+      el.setAttribute('hidden','');
+      el.style.display = 'none';
+    } else {
+      el.removeAttribute('hidden');
+      el.style.display = '';
+    }
+  });
   $$('[data-bind="total"]').forEach(el => (el.textContent = rupiah(Cart.total())));
 }
 /* Tiap langkah dijalankan terpisah: kalau satu gagal, yang lain tetap berjalan */
 const attempt = fn => { try { fn(); } catch (e) { console.error(e); } };
-function render() {
+
+function render() {  
   attempt(() => $$('[data-kind="items"]').forEach(renderRegion));
   attempt(renderCount);
   attempt(renderReceiptSection);

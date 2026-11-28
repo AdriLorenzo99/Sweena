@@ -1279,6 +1279,7 @@ input, textarea { font: inherit; color: inherit; }
   fill: #285f8d;
 }
 
+/*buat notif angka*/
 .amount-container {
   left: 128px;
   top: 0;
@@ -1286,6 +1287,12 @@ input, textarea { font: inherit; color: inherit; }
   height: 35px;
   overflow: visible;
   fill: #e07ae2;
+}
+
+.amount-container[hidden],
+[data-bind="badge"][hidden],
+[data-bind="count"][hidden] {
+  display: none;
 }
 
 .item-amount {
@@ -2361,71 +2368,30 @@ input, textarea { font: inherit; color: inherit; }
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 13px;
+  gap: 10px;
   
   left: 156px;
   top: 896px;
-  width: 80px;
+  width: 100px;
   height: 7px;
   overflow: hidden;
 }
 
 .dot {
+  flex-shrink: 0;
+  flex-grow: 0;
   width: 7px;
   height: 7px;
   background-color: #a9cde8;
   border-radius: 50%;
-  transition: width 0.3s ease;
+  transition: all 0.3s ease;
+  cursor: pointer;
 }
 
 .dot.active{
   width: 22px;
   height: 5px;
-}
-
-.rectangle-31-2 {
-  left: 0;
-  top: 1px;
-  width: 22px;
-  height: 5px;
   border-radius: 32px 32px 32px 32px;
-  background-color: #a9cde8;
-}
-
-.ellipse-1 {
-  left: 28px;
-  top: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #a9cde8;
-}
-
-.ellipse-2 {
-  left: 41px;
-  top: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #a9cde8;
-}
-
-.ellipse-3 {
-  left: 54px;
-  top: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #a9cde8;
-}
-
-.ellipse-4 {
-  left: 67px;
-  top: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #a9cde8;
 }
 
 .side-panel {
