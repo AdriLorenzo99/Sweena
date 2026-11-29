@@ -51,11 +51,39 @@ input, textarea { font: inherit; color: inherit; }
 [data-action]:active, a[href]:active { filter: brightness(.9); }
 [data-action]:focus-visible, a[href]:focus-visible { outline: 2px solid #5e91b8; outline-offset: 2px; }
 
-/* ---------- Panel keranjang (overlay) ---------- */
-.cart-overlay { position: fixed; margin-top: 110px; inset: 0; z-index: 100; background: rgba(0, 0, 0, .45); overflow: auto; }
-.cart-overlay .fit { margin: 0; overflow: visible; }
-.cart-overlay .fit--desktop { position: absolute; right: 0; top: 0; }
-.cart-overlay .fit--mobile { margin: 0 auto; }
+/* ---------- Panel keranjang (overlay) ----------
+   Sidebar di sisi kanan TANPA latar gelap: .cart-overlay hanya selebar panel, jadi halaman di belakangnya
+   tetap terang dan bisa di-scroll / diklik. Scroll di dalam sidebar tidak diteruskan ke halaman
+   (overscroll-behavior di sini + containScroll() di script.js). */
+.cart-overlay {
+  position: fixed; top: 0; right: 0; z-index: 100;
+  margin-top: 110px;
+  width: min(640px, 100vw);
+  height: calc(100vh - 110px);
+  height: calc(100dvh - 110px);   /* mengikuti bar alamat browser di HP */
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 24px 0 0 0; background: #f0f8ff;
+  box-shadow: 0 0 0 1px #a9cde8, 0 8px 32px rgba(32, 75, 112, .18);
+}
+.cart-overlay .fit { margin: 0 0 0 auto; overflow: visible; height: auto !important; }
+.cart-overlay .fit > .frame { height: auto !important; }
+
+/* Desktop: panel minimal setinggi sidebar, dan memanjang mengikuti jumlah item */
+.cart-overlay .side-panel { position: relative; }
+.cart-overlay .side-panel, .cart-overlay .sidepanel-cart {
+  min-height: calc(100vh - 110px); min-height: calc(100dvh - 110px); border-radius: 24px 0 0 0; }
+
+/* Mobile: header & tombol checkout tetap di tempat, hanya daftar item yang di-scroll */
+@media (max-width: 767px) {
+  .cart-overlay { --cart-scale: min(1.6, tan(atan2(100vw, 402px))); width: min(643.2px, 100vw); }
+  .cart-overlay .fit--mobile > .frame { transform: none !important; zoom: var(--cart-scale); }
+  .cart-overlay .cart-2 { position: relative; min-height: 400px;
+    height: calc((100vh - 110px) / var(--cart-scale)); height: calc((100dvh - 110px) / var(--cart-scale)); }
+  .cart-overlay .mobile-header-2 { height: 68px; }
+  .cart-overlay .cart-header { top: 0; }
+  .cart-overlay .vertical-scroll-viewport { top: 68px; height: calc(100% - 195px); overflow-y: auto; }
+  .cart-overlay .bottom-actions { top: auto; bottom: 0; }
+}
 
 /* ---------- Notifikasi (toast) ---------- */
 .toasts { position: fixed; top: 24px; left: 0; right: 0; z-index: 200; pointer-events: none; }
@@ -3184,8 +3212,26 @@ input, textarea { font: inherit; color: inherit; }
 .landing-page .sweena-logo-2 { top: 32px;place-self: center; width: 155px; height: 79px; background: url(images/logo-sweena.png) no-repeat -17.93px -49.42px / 186.75px 187.2px; }
 .landing-page .navbar-container { grid-column: 4 / 10; border-radius: 48px; background: var(--c-surface);
   box-shadow: var(--ring), 0 8px 24px -4px rgba(78, 133, 174, .07); filter: drop-shadow(0 4px 4px rgba(78, 133, 174, .25)); }
-.landing-page .selected { grid-column: 5; display: grid; align-items: center; }
-.landing-page .selected::before { content: ""; height: 48px; border-radius: 24px; background: #285F8D; box-shadow: var(--ring); }
+/* Pil penanda menu aktif. script.js (scrollspy) mengisi data-section; sebelum itu pil tidak tampil. */
+.landing-page .selected { grid-column: 5; display: grid; align-items: center; visibility: hidden; }
+.landing-page .selected[data-section] { visibility: visible; }
+.landing-page .selected[data-section="home"]    { grid-column: 5; }
+.landing-page .selected[data-section="catalog"] { grid-column: 6; }
+.landing-page .selected[data-section="order"]   { grid-column: 7; }
+.landing-page .selected[data-section="about"]   { grid-column: 8; }
+.landing-page .selected::before { content: ""; height: 48px; border-radius: 24px; box-shadow: var(--ring); }
+
+/* =====================================================================
+   >>> WARNA HIGHLIGHT NAVBAR / NAVBAR HIGHLIGHT COLOR <<<
+   Selector : .landing-page .selected::before   (pil menu aktif, desktop)
+              .mobile-menu a.is-active          (menu aktif, mobile)
+   Property : background
+   Saat ini : var(--c-pink-soft) = #faaffb
+   Ganti nilai `background` di aturan tepat di bawah ini.
+   ===================================================================== */
+.landing-page .selected::before,
+.mobile-menu a.is-active { background: var(--c-pink-soft); }
+
 .landing-page .navbar > a { display: grid; place-items: center; font: 700 17px/1.45 var(--font-body); color: var(--c-muted); white-space: nowrap; }
 .landing-page .home { grid-column: 5; }
 .landing-page .catalog { grid-column: 6; }

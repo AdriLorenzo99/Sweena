@@ -134,9 +134,45 @@ function startMarquee() {
 
 
 /* ---------- 4. Navigasi ---------- */
+const findSection = key => [key, key + "-mobile"].map(id => document.getElementById(id)).find(el => el && visible(el));
+/* Tinggi area yang tertutup navbar / header yang menempel, agar judul bagian tidak tersembunyi di baliknya */
+function headerOffset() {
+  const bar = $$(".landing-page .navbar-container, .brand-and-cart").find(visible); if (!bar) return 24;
+  const height = bar.getBoundingClientRect().height, scale = height / bar.offsetHeight;
+  return (parseFloat(getComputedStyle(bar).top) || 0) * scale + height + 16;
+}
 function scrollToSection(key) {
-  const target = [key, key + "-mobile"].map(id => document.getElementById(id)).find(el => el && visible(el));
-  if (target) scrollTo({ top: target.getBoundingClientRect().top + scrollY - 24, behavior: "smooth" });
+  if (key === "home") return scrollTo({ top: 0, behavior: "smooth" }); /* Home = paling atas halaman */
+  const target = findSection(key);
+  if (target) scrollTo({ top: target.getBoundingClientRect().top + scrollY - headerOffset(), behavior: "smooth" });
+}
+
+/* Scrollspy: menu aktif = bagian terakhir yang judulnya sudah melewati garis bantu di bagian atas layar.
+   Targetnya elemen yang sudah ada (#home, #catalog, #order, #about, atau versi -mobile-nya). */
+const SPY_SECTIONS = ["home", "catalog", "order", "about"];
+function updateScrollSpy() {
+  const line = Math.max(headerOffset() + 40, innerHeight * 0.35);
+  let active = "home"; /* juga dipakai di mobile, yang tidak punya anchor Home */
+  SPY_SECTIONS.slice(1).forEach(key => { const el = findSection(key); if (el && el.getBoundingClientRect().top <= line) active = key; });
+  /* di dasar halaman, bagian terakhir tetap bisa aktif walau judulnya tidak sampai ke garis (layar sangat tinggi) */
+  const last = findSection(SPY_SECTIONS[SPY_SECTIONS.length - 1]);
+  if (last && scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) active = SPY_SECTIONS[SPY_SECTIONS.length - 1];
+
+  const pill = $(".landing-page .selected"); if (pill) pill.dataset.section = active;
+  $$(".landing-page .navbar > a, #mobile-menu a").forEach(link => {
+    const on = (link.getAttribute("href").split("#")[1] || "home") === active;
+    link.classList.toggle("is-active", on);
+    on ? link.setAttribute("aria-current", "location") : link.removeAttribute("aria-current");
+  });
+}
+function startScrollSpy() {
+  if (!$(".landing-page .selected")) return; /* hanya di halaman utama */
+  let queued = false;
+  const queue = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; updateScrollSpy(); }); };
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  addEventListener("load", queue);
+  updateScrollSpy();
 }
 function goTo(url) {
   try { sessionStorage.setItem("sweena-prev", currentPage()); } catch (e) {}
@@ -154,6 +190,27 @@ const overlay = $("#cart-overlay");
 const openCart = () => { if (!overlay) return; overlay.hidden = false; $$(".toasts .fit").forEach(t => t.classList.remove("is-visible")); };
 const closeCart = () => overlay && (overlay.hidden = true);
 
+/* Scroll di dalam `box` tidak boleh ikut menggeser halaman di belakangnya: bila tidak ada lagi yang bisa
+   di-scroll ke arah itu di dalam box (sudah mentok, atau isinya memang pendek), gerakannya dibatalkan. */
+function containScroll(box) {
+  const canScroll = (from, dy) => {
+    for (let el = from; el && box.contains(el); el = el.parentElement) {
+      if (!/auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
+      if (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
+    }
+    return false;
+  };
+  const block = (event, dy) => { if (dy && event.cancelable && !canScroll(event.target, dy)) event.preventDefault(); };
+  box.addEventListener("wheel", e => { if (!e.ctrlKey) block(e, e.deltaY); }, { passive: false }); /* ctrl+roda = zoom */
+  let lastY = 0;
+  box.addEventListener("touchstart", e => { lastY = e.touches[0].clientY; }, { passive: true });
+  box.addEventListener("touchmove", e => {
+    if (e.touches.length > 1) return; /* cubit untuk zoom */
+    const y = e.touches[0].clientY; block(e, lastY - y); lastY = y;
+  }, { passive: false });
+}
+if (overlay) containScroll(overlay);
+
 document.addEventListener("click", event => {
   /* tautan ke bagian di halaman utama (index.html#order, dst) */
   const link = event.target.closest("a[href]");
@@ -163,7 +220,7 @@ document.addEventListener("click", event => {
     if (!link.target) { event.preventDefault(); goTo(link.getAttribute("href")); return; }
   }
   /* kartu kategori di landing page desktop (area persegi besar) */
-  if (!event.target.closest("[data-action]") && !link) {
+  if (!event.target.closest("[data-action], #cart-overlay") && !link) {
     const card = $$("[data-link]").find(el => { const r = el.getBoundingClientRect(); return r.width && event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom; });
     if (card) return goTo(card.dataset.link);
   }
@@ -397,5 +454,6 @@ function toast(kind, message) {
 Cart.load();
 buildRetroLines();
 fit(); render();
+startScrollSpy();
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { startMarquee(); applyLayout(); });
 addEventListener("load", () => { const key = location.hash.slice(1); if (key) setTimeout(() => scrollToSection(key), 300); });
