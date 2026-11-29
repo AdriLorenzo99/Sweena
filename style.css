@@ -3185,7 +3185,7 @@ input, textarea { font: inherit; color: inherit; }
 .landing-page .navbar-container { grid-column: 4 / 10; border-radius: 48px; background: var(--c-surface);
   box-shadow: var(--ring), 0 8px 24px -4px rgba(78, 133, 174, .07); filter: drop-shadow(0 4px 4px rgba(78, 133, 174, .25)); }
 .landing-page .selected { grid-column: 5; display: grid; align-items: center; }
-.landing-page .selected::before { content: ""; height: 48px; border-radius: 24px; background: var(--c-pink-soft); box-shadow: var(--ring); }
+.landing-page .selected::before { content: ""; height: 48px; border-radius: 24px; background: #285F8D; box-shadow: var(--ring); }
 .landing-page .navbar > a { display: grid; place-items: center; font: 700 17px/1.45 var(--font-body); color: var(--c-muted); white-space: nowrap; }
 .landing-page .home { grid-column: 5; }
 .landing-page .catalog { grid-column: 6; }
