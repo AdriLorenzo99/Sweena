@@ -10,6 +10,10 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: #ffffff; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 [hidden] { display: none !important; }
 
+/* Scrollbar disembunyikan di seluruh halaman; scroll dengan roda/sentuh/keyboard tetap berfungsi */
+html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
 /* ---------- Garis retro ----------
    Papan catur kotak 14px. Kotaknya dibuat oleh script.js (bagian 3), jadi HTML cukup
    <div class="retro-line"></div>. Warna tiap garis = `color` pada kelasnya masing-masing. */
@@ -39,7 +43,7 @@ input, textarea { font: inherit; color: inherit; }
 .frame input, .frame textarea { margin: 0; }
 .frame input::placeholder, .frame textarea::placeholder { color: inherit; opacity: .55; }
 .frame input.is-invalid, .frame textarea.is-invalid { outline: 2px solid #e5484d; outline-offset: 6px; border-radius: 12px; }
-[data-scroll] { overflow-y: auto ; scrollbar-width: thin; }
+[data-scroll] { overflow-y: auto ; scrollbar-width: none; }
 
 /* Elemen yang bisa diklik */
 [data-action], [data-link], a[href] { cursor: pointer; transition: filter .15s; }
@@ -48,7 +52,7 @@ input, textarea { font: inherit; color: inherit; }
 [data-action]:focus-visible, a[href]:focus-visible { outline: 2px solid #5e91b8; outline-offset: 2px; }
 
 /* ---------- Panel keranjang (overlay) ---------- */
-.cart-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .45); overflow: auto; }
+.cart-overlay { position: fixed; margin-top: 110px; inset: 0; z-index: 100; background: rgba(0, 0, 0, .45); overflow: auto; }
 .cart-overlay .fit { margin: 0; overflow: visible; }
 .cart-overlay .fit--desktop { position: absolute; right: 0; top: 0; }
 .cart-overlay .fit--mobile { margin: 0 auto; }
@@ -3141,15 +3145,15 @@ input, textarea { font: inherit; color: inherit; }
   --ring: inset 0 0 0 1px var(--c-line);
 }
 
-/* Kanvas desktop: lebar tetap 1280px, di tengah. Tidak ada skala/transform dan tidak ada overflow
-   pada leluhur navbar (syarat position: sticky). Nilai inline dari fit() di script.js dikalahkan di sini. */
-@media (min-width: 768px) {
-  body[data-page="index"] { overflow-x: auto; }
-}
-[data-page="index"] .fit--desktop:not(.fit--overlay),
-[data-page="index"] .fit--desktop:not(.fit--overlay) > .frame {
-  width: 1280px !important; min-width: 1280px; height: auto !important; transform: none !important; overflow: visible;
-}
+/* Skala kanvas: semua elemen tetap di posisi relatifnya dan seluruh kanvas diperkecil mengikuti lebar layar
+   (tidak ada reflow, clipping, maupun scrollbar horizontal). Memakai `zoom`, bukan transform: scale(), karena
+   transform pada leluhur membuat position: sticky berhenti bekerja. tan(atan2(a, b)) = a/b sebagai angka murni.
+   Nilai inline width/height/transform dari fit() di script.js dikalahkan di sini. Batas skala sama dengan fit():
+   desktop maksimal 1, mobile maksimal 1.6. */
+[data-page="index"] .fit--desktop:not(.fit--overlay) { width: 1280px !important; height: 4485px !important; overflow: visible; zoom: min(1, tan(atan2(100vw, 1280px))); }
+[data-page="index"] .fit--mobile:not(.fit--overlay)  { width: 402px !important;  height: 2516px !important; overflow: visible; zoom: min(1.6, tan(atan2(100vw, 402px))); }
+[data-page="index"] .fit--desktop:not(.fit--overlay) > .frame,
+[data-page="index"] .fit--mobile:not(.fit--overlay) > .frame { transform: none !important; }
 
 /* Layer Figma tidak lagi absolut di desktop index; pengecualian ditulis eksplisit di bawah */
 .landing-page :is(div, p, a, nav, footer, svg) { position: static; }
@@ -3157,35 +3161,42 @@ input, textarea { font: inherit; color: inherit; }
 .landing-page p { overflow: visible; }
 
 .landing-page { display: grid; width: 1280px; background: var(--c-bg);
-                grid-template-columns: [full-start] 64px [content-start] 1152px [content-end] 64px [full-end]; }
+                grid-template-columns: [full-start] 64px [content-start] 231px 34px 37px 130px 150px 190px 146px 37px 34px 163px [content-end] 64px [full-end];
+  grid-template-rows: 30px 81px repeat(8, auto); }
 .landing-page > * { grid-column: content; }
-.landing-page > .navbar, .landing-page > .hero-banner, .landing-page > .tagline-bar, .landing-page > .footer { grid-column: full; }
+.landing-page > .hero-banner, .landing-page > .tagline-bar, .landing-page > .footer { grid-column: full; }
+.landing-page > .hero-banner { grid-row: 3; }  .landing-page > .tagline-bar { grid-row: 4; }  .landing-page > .catalog-section { grid-row: 5; }
+.landing-page > .order-section { grid-row: 6; }  .landing-page > .about-section { grid-row: 7; }  .landing-page > .contact-section { grid-row: 8; }
+.landing-page > .cta-box { grid-row: 9; }  .landing-page > .footer { grid-row: 10; }
 .landing-page .section-title { font: 400 44px/1.45 var(--font-display); letter-spacing: -.03em; color: var(--c-ink); }
 
-/* ---------- Navbar (sticky) ---------- */
-.landing-page .navbar { position: sticky; top: 0; z-index: 1000; display: grid; align-items: center; height: 111px; padding: 24px 64px 0;
-  background: var(--c-bg);
-  grid-template-columns: 231px 1fr 37px 130px 150px 190px 146px 37px 1fr 163px; grid-template-rows: 87px; }
-.landing-page .navbar > * { grid-row: 1; }
-.landing-page .navbar > :not(.navbar-container), .landing-page .basket { position: relative; }   /* tetap di atas pil ber-filter */
-.landing-page .navbar-container { grid-column: 3 / 9; height: 76px; border-radius: 48px; background: var(--c-surface);
-  box-shadow: var(--ring), 0 8px 24px -4px rgba(78, 133, 174, .07); filter: drop-shadow(0 4px 4px rgba(78, 133, 174, .25)); }
-.landing-page .selected { grid-column: 4; height: 48px; border-radius: 24px; background: var(--c-pink-soft); box-shadow: var(--ring); }
-.landing-page .navbar > a { font: 700 17px/1.45 var(--font-body); color: var(--c-muted); text-align: center; white-space: nowrap; }
-.landing-page .home { grid-column: 4; }
-.landing-page .catalog { grid-column: 5; }
-.landing-page .how-to-order { grid-column: 6; }
-.landing-page .about-us { grid-column: 7; }
-.landing-page .logo { grid-column: 1; display: grid; height: 76px; filter: drop-shadow(0 4px 4px rgba(78, 133, 174, .25)); }
+/* ---------- Navbar ----------
+   nav.navbar dibuat display: contents, jadi pil logo, kontainer menu, tautan, dan keranjang menjadi item grid
+   .landing-page dan masing-masing menempel (sticky) di atas layar. Tiap item membentang dari baris 2 sampai akhir
+   halaman agar rentang sticky-nya sepanjang halaman. Semua item setinggi 76px dan sejajar di atas,
+   sehingga posisi relatifnya sama saat menempel maupun tidak. */
+.landing-page .navbar { display: contents; }
+.landing-page .logo, .landing-page .navbar-container, .landing-page .selected, .landing-page .navbar > a, .landing-page .cart {
+  position: sticky; top: 32px; z-index: 1000; grid-row: 2 / -1; align-self: start; height: 76px; }
+.landing-page .logo { border-radius: 48px ; grid-column: 2; display: grid; background: var(--c-bg); filter: drop-shadow(0 4px 4px rgba(78, 133, 174, .25)); }
 .landing-page .logo > * { grid-area: 1 / 1; }
 .landing-page .home-button, .landing-page .cart-button { height: 76px; border-radius: 48px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line-strong); }
-.landing-page .sweena-logo-2 { place-self: center; width: 155px; height: 79px; background: url(images/logo-sweena.png) no-repeat -17.93px -49.42px / 186.75px 187.2px; }
-.landing-page .cart { grid-column: 10; display: grid; grid-template-rows: 5px 76px; height: 81px; align-self: start; margin-top: -3px; }
-.landing-page .cart-button { grid-area: 2 / 1; width: 158px; filter: drop-shadow(0 4px 4px rgba(78, 133, 174, .25)); }
-.landing-page .basket { grid-area: 2 / 1; place-self: center; width: 48px; height: 38px; }
+.landing-page .sweena-logo-2 { top: 32px;place-self: center; width: 155px; height: 79px; background: url(images/logo-sweena.png) no-repeat -17.93px -49.42px / 186.75px 187.2px; }
+.landing-page .navbar-container { grid-column: 4 / 10; border-radius: 48px; background: var(--c-surface);
+  box-shadow: var(--ring), 0 8px 24px -4px rgba(78, 133, 174, .07); filter: drop-shadow(0 4px 4px rgba(78, 133, 174, .25)); }
+.landing-page .selected { grid-column: 5; display: grid; align-items: center; }
+.landing-page .selected::before { content: ""; height: 48px; border-radius: 24px; background: var(--c-pink-soft); box-shadow: var(--ring); }
+.landing-page .navbar > a { display: grid; place-items: center; font: 700 17px/1.45 var(--font-body); color: var(--c-muted); white-space: nowrap; }
+.landing-page .home { grid-column: 5; }
+.landing-page .catalog { grid-column: 6; }
+.landing-page .how-to-order { grid-column: 7; }
+.landing-page .about-us { grid-column: 8; }
+.landing-page .cart { grid-column: 11; display: grid; width: 158px; background: var(--c-bg); }
+.landing-page .cart-button { grid-area: 1 / 1; width: 158px; filter: drop-shadow(0 4px 4px rgba(78, 133, 174, .25)); }
+.landing-page .basket { position: relative; grid-area: 1 / 1; place-self: center; width: 48px; height: 38px; }
 .landing-page .vector-4 { display: block; width: 48px; height: 37.63px; overflow: visible; fill: var(--c-accent); }
-.landing-page .amount-container { position: absolute; top: 0; right: 0; width: 35px; height: 35px; overflow: visible; fill: var(--c-pink); }
-.landing-page .item-amount { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 35px; height: 35px;
+.landing-page .amount-container { position: absolute; top: -5px; right: -5px; width: 35px; height: 35px; overflow: visible; fill: var(--c-pink); }
+.landing-page .item-amount { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 35px; height: 35px;
   font: 600 16px/1.45 var(--font-ui); color: var(--c-ink); text-align: center; }
 
 /* ---------- Hero ---------- */
@@ -3320,6 +3331,12 @@ input, textarea { font: inherit; color: inherit; }
 .landing-page .akar-icons-instagram-fill-3 { grid-area: 2 / 1; place-self: center; width: 25px; height: 25px; }
 .landing-page .vector-2 { display: block; width: 22.96px; height: 22.96px; margin: 1.04px; overflow: visible; fill: var(--c-accent); }
 .landing-page .instagram-username { grid-area: 2 / 2; align-self: center; margin-left: 17px; font: 500 18px/26px var(--font-ui); }
+
+/* ---------- Mobile (index): header menempel ----------
+   brand-and-cart menempel di atas layar. Induknya (.mobile-header) dibuat setinggi halaman, tanpa latar dan
+   tanpa overflow, supaya rentang sticky sepanjang halaman; klik tetap lolos ke konten di bawahnya. */
+[data-page="index"] .mobile-header { height: 100%; overflow: visible; background: none; pointer-events: none; }
+[data-page="index"] .brand-and-cart { position: sticky; top: 0; z-index: 1000; pointer-events: auto; background: #ffffff; }
 
 /* ============ Halaman: kategori-artificial (hasil konversi desain Figma) ============ */
 
