@@ -42,6 +42,7 @@ const dots = document.querySelectorAll('.dot-indicator .dot ')
 let isDown = false;
 let startX;
 let scrollLeft;
+
 if (slider){
 slider.addEventListener('mousedown', (e) => {
   isDown = true;
@@ -68,7 +69,7 @@ slider.addEventListener('mousemove', (e) => {
   slider.scrollLeft = scrollLeft - walk;
 });
 slider.style.cursor = 'grab';
-}
+
 
 const observerOptions = {
   root: slider,
@@ -98,7 +99,7 @@ dots.forEach((dot, index) => {
     });
   });
 });
-
+}
 /* ---------- 3. Dekorasi ----------
    a) Garis retro: isi tiap <div class="retro-line*"> dengan kotak 14px selang-seling atas/bawah,
       jumlahnya mengikuti lebar elemen (1680px -> 120 kotak, 420px -> 30 kotak). */
