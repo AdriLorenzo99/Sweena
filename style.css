@@ -2372,9 +2372,14 @@ input, textarea { font: inherit; color: inherit; }
 }
 
 .dot-indicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  
   left: 156px;
   top: 896px;
-  width: 72px;
+  width: 100px;
   height: 7px;
   overflow: hidden;
 }
