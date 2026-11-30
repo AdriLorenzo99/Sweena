@@ -68,7 +68,7 @@ slider.addEventListener('mousemove', (e) => {
   slider.scrollLeft = scrollLeft - walk;
 });
 slider.style.cursor = 'grab';
-}
+
 
 const observerOptions = {
   root: slider,
@@ -98,14 +98,14 @@ dots.forEach((dot, index) => {
     });
   });
 });
-
+}
 /* ---------- 3. Dekorasi ----------
-   a) Garis retro: isi tiap <div class="retro-line*"> dengan kotak 14px selang-seling atas/bawah,
-      jumlahnya mengikuti lebar elemen (1680px -> 120 kotak, 420px -> 30 kotak). */
+   a) Garis retro: isi tiap <div class="retro-line*"> dengan kotak selang-seling atas/bawah. Sisi kotak =
+      setengah tinggi garis (28px -> 14px; 16px -> 8px), jumlahnya mengikuti lebar elemen. */
 function buildRetroLines() {
   $$('[class^="retro-line"]').forEach(line => {
     if (line.childElementCount) return;
-    const SIZE = 14, count = Math.ceil(parseFloat(getComputedStyle(line).width) / SIZE);
+    const style = getComputedStyle(line), SIZE = Math.round(parseFloat(style.height) / 2) || 14, count = Math.ceil(parseFloat(style.width) / SIZE);
     const squares = document.createDocumentFragment();
     for (let i = 0; i < count; i++) {
       const square = document.createElement("div");
