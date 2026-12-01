@@ -4422,7 +4422,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 137px;
   height: 140px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-sunflower.jpg);
+  background-image: url(images/produk-pc-Sunflower.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -4471,7 +4471,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 137px;
   height: 134px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-happy-bloom.jpg);
+  background-image: url(images/produk-pc-HappyBloom.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -6249,9 +6249,9 @@ input, textarea { font: inherit; color: inherit; }
    Di halaman ini kartu berada langsung di dalam .katalog-af, jadi koordinat = koordinat artificial + 132px (tinggi header).
    Header dan isi footer tidak diubah; footer & garis retro hanya digeser turun karena daftar produk lebih panjang. */
 @media (max-width: 767px) {
-  [data-page="kategori-pipecleaner"] .katalog-af { height: 1486px; }
-  [data-page="kategori-pipecleaner"] .fit--mobile .retro-line-8 { top: 1414px; }
-  [data-page="kategori-pipecleaner"] .fit--mobile .footer-5 { top: 1442px; }
+  [data-page="kategori-pipecleaner"] .katalog-af { height: 1467px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .retro-line-8 { top: 1395px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .footer-5 { top: 1423px; }
 
   [data-page="kategori-pipecleaner"] .fit--mobile .product-row--single  { left: 29px; top: 206px; display: grid; grid-template-columns: repeat(2, 161px); gap: 24px; }
   [data-page="kategori-pipecleaner"] .fit--mobile .product-row--bouquet { left: 32px; top: 1080px; display: grid; grid-template-columns: repeat(2, 161px); gap: 21px; }
