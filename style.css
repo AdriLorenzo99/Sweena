@@ -10,6 +10,10 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: #ffffff; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 [hidden] { display: none !important; }
 
+/* Scrollbar disembunyikan di seluruh halaman; scroll dengan roda/sentuh/keyboard tetap berfungsi */
+html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
 /* ---------- Garis retro ----------
    Papan catur kotak 14px. Kotaknya dibuat oleh script.js (bagian 3), jadi HTML cukup
    <div class="retro-line"></div>. Warna tiap garis = `color` pada kelasnya masing-masing. */
@@ -39,7 +43,7 @@ input, textarea { font: inherit; color: inherit; }
 .frame input, .frame textarea { margin: 0; }
 .frame input::placeholder, .frame textarea::placeholder { color: inherit; opacity: .55; }
 .frame input.is-invalid, .frame textarea.is-invalid { outline: 2px solid #e5484d; outline-offset: 6px; border-radius: 12px; }
-[data-scroll] { overflow-y: auto !important; scrollbar-width: thin; }
+[data-scroll] { overflow-y: auto ; scrollbar-width: none; }
 
 /* Elemen yang bisa diklik */
 [data-action], [data-link], a[href] { cursor: pointer; transition: filter .15s; }
@@ -47,11 +51,39 @@ input, textarea { font: inherit; color: inherit; }
 [data-action]:active, a[href]:active { filter: brightness(.9); }
 [data-action]:focus-visible, a[href]:focus-visible { outline: 2px solid #5e91b8; outline-offset: 2px; }
 
-/* ---------- Panel keranjang (overlay) ---------- */
-.cart-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .45); overflow: auto; }
-.cart-overlay .fit { margin: 0; overflow: visible; }
-.cart-overlay .fit--desktop { position: absolute; right: 0; top: 0; }
-.cart-overlay .fit--mobile { margin: 0 auto; }
+/* ---------- Panel keranjang (overlay) ----------
+   Sidebar di sisi kanan TANPA latar gelap: .cart-overlay hanya selebar panel, jadi halaman di belakangnya
+   tetap terang dan bisa di-scroll / diklik. Scroll di dalam sidebar tidak diteruskan ke halaman
+   (overscroll-behavior di sini + containScroll() di script.js). */
+.cart-overlay {
+  position: fixed; top: 0; right: 0; z-index: 100;
+  margin-top: 110px;
+  width: min(640px, 100vw);
+  height: calc(100vh - 110px);
+  height: calc(100dvh - 110px);   /* mengikuti bar alamat browser di HP */
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 24px 0 0 0; background: #f0f8ff;
+  box-shadow: 0 0 0 1px #a9cde8, 0 8px 32px rgba(32, 75, 112, .18);
+}
+.cart-overlay .fit { margin: 0 0 0 auto; overflow: visible; height: auto !important; }
+.cart-overlay .fit > .frame { height: auto !important; }
+
+/* Desktop: panel minimal setinggi sidebar, dan memanjang mengikuti jumlah item */
+.cart-overlay .side-panel { position: relative; }
+.cart-overlay .side-panel, .cart-overlay .sidepanel-cart {
+  min-height: calc(100vh - 110px); min-height: calc(100dvh - 110px); border-radius: 24px 0 0 0; }
+
+/* Mobile: header & tombol checkout tetap di tempat, hanya daftar item yang di-scroll */
+@media (max-width: 767px) {
+  .cart-overlay { --cart-scale: min(1.6, tan(atan2(100vw, 402px))); width: min(643.2px, 100vw); }
+  .cart-overlay .fit--mobile > .frame { transform: none !important; zoom: var(--cart-scale); }
+  .cart-overlay .cart-2 { position: relative; min-height: 400px;
+    height: calc((100vh - 110px) / var(--cart-scale)); height: calc((100dvh - 110px) / var(--cart-scale)); }
+  .cart-overlay .mobile-header-2 { height: 68px; }
+  .cart-overlay .cart-header { top: 0; }
+  .cart-overlay .vertical-scroll-viewport { top: 68px; height: calc(100% - 195px); overflow-y: auto; }
+  .cart-overlay .bottom-actions { top: auto; bottom: 0; }
+}
 
 /* ---------- Notifikasi (toast) ---------- */
 .toasts { position: fixed; top: 24px; left: 0; right: 0; z-index: 200; pointer-events: none; }
@@ -81,6 +113,8 @@ input, textarea { font: inherit; color: inherit; }
                font: 500 16px Poppins, sans-serif; }
 .mobile-menu a { display: block; padding: 10px 18px; border-radius: 16px; color: #466c8c; }
 .mobile-menu a:hover { background: #faaffb; filter: none; }
+/* Di index, menu muncul tepat di bawah header mobile yang ikut diperbesar mengikuti lebar layar (tinggi 60px x skala) */
+[data-page="index"] .mobile-menu { top: calc(60px * min(1.6, tan(atan2(100vw, 402px))) + 4px); }
 @media (min-width: 768px) { .mobile-menu { display: none !important; } }
 
 /* ============ Gaya struk (diambil dari desain Figma) ============ */
@@ -117,16 +151,15 @@ input, textarea { font: inherit; color: inherit; }
 
 /* ============ Halaman: index (hasil konversi desain Figma) ============ */
 
-.landing-page {
+:where(body:not([data-page="index"])) .landing-page {
   left: 0;
   top: 0;
   width: 1280px;
   height: 4485px;
   background-color: #eaf5ff;
-  overflow: hidden;
 }
 
-.tagline-container {
+:where(body:not([data-page="index"])) .tagline-container {
   left: -22px;
   top: 788px;
   width: 1325px;
@@ -135,7 +168,7 @@ input, textarea { font: inherit; color: inherit; }
   background-color: #f7fbff;
 }
 
-.tagline {
+:where(body:not([data-page="index"])) .tagline {
   left: -90px;
   top: 804px;
   width: 1756px;
@@ -149,7 +182,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre;
 }
 
-.hero-image {
+:where(body:not([data-page="index"])) .hero-image {
   left: 0;
   top: 0;
   width: 352.46px;
@@ -162,7 +195,7 @@ input, textarea { font: inherit; color: inherit; }
   background-repeat: no-repeat;
 }
 
-.hero-image-2 {
+:where(body:not([data-page="index"])) .hero-image-2 {
   left: 0;
   top: 0;
   width: 396px;
@@ -175,7 +208,7 @@ input, textarea { font: inherit; color: inherit; }
   background-repeat: no-repeat;
 }
 
-.order-step-5-surface {
+:where(body:not([data-page="index"])) .order-step-5-surface {
   left: 64px;
   top: 2381px;
   width: 1152px;
@@ -185,7 +218,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #a9cde8;
 }
 
-.order-step-4-surface {
+:where(body:not([data-page="index"])) .order-step-4-surface {
   left: 64px;
   top: 2241px;
   width: 1152px;
@@ -195,7 +228,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #a9cde8;
 }
 
-.order-step-3-surface {
+:where(body:not([data-page="index"])) .order-step-3-surface {
   left: 64px;
   top: 2101px;
   width: 1152px;
@@ -205,7 +238,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #a9cde8;
 }
 
-.order-step-2-surface {
+:where(body:not([data-page="index"])) .order-step-2-surface {
   left: 64px;
   top: 1961px;
   width: 1152px;
@@ -215,7 +248,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #a9cde8;
 }
 
-.order-step-1-surface {
+:where(body:not([data-page="index"])) .order-step-1-surface {
   left: 64px;
   top: 1821px;
   width: 1152px;
@@ -225,7 +258,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #a9cde8;
 }
 
-.about-us-image {
+:where(body:not([data-page="index"])) .about-us-image {
   left: 64px;
   top: 2670px;
   width: 494px;
@@ -233,7 +266,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.about-us-image-2 {
+:where(body:not([data-page="index"])) .about-us-image-2 {
   left: 0;
   top: 0;
   width: 310px;
@@ -245,7 +278,7 @@ input, textarea { font: inherit; color: inherit; }
   background-repeat: no-repeat;
 }
 
-.about-us-image-3 {
+:where(body:not([data-page="index"])) .about-us-image-3 {
   left: 194px;
   top: 176px;
   width: 300px;
@@ -257,7 +290,7 @@ input, textarea { font: inherit; color: inherit; }
   background-repeat: no-repeat;
 }
 
-.about-us-label {
+:where(body:not([data-page="index"])) .about-us-label {
   left: 64px;
   top: 2576px;
   width: 1000px;
@@ -272,7 +305,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.catalog-label {
+:where(body:not([data-page="index"])) .catalog-label {
   left: 64px;
   top: 912px;
   width: 700px;
@@ -287,7 +320,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.how-to-order-label {
+:where(body:not([data-page="index"])) .how-to-order-label {
   left: 64px;
   top: 1733px;
   width: 1000px;
@@ -302,7 +335,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.how-to-order-steps {
+:where(body:not([data-page="index"])) .how-to-order-steps {
   left: 88px;
   top: 1839px;
   width: 1074px;
@@ -310,7 +343,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.step-1 {
+:where(body:not([data-page="index"])) .step-1 {
   left: 0;
   top: 0;
   width: 1074px;
@@ -318,7 +351,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.how-to-order-step-1 {
+:where(body:not([data-page="index"])) .how-to-order-step-1 {
   left: 0;
   top: 4px;
   width: 60px;
@@ -332,7 +365,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.how-to-order-step-1-text {
+:where(body:not([data-page="index"])) .how-to-order-step-1-text {
   left: 88px;
   top: 0;
   width: 986px;
@@ -346,7 +379,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.how-to-order-step-1-desc {
+:where(body:not([data-page="index"])) .how-to-order-step-1-desc {
   left: 88px;
   top: 37px;
   width: 980px;
@@ -360,7 +393,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.step-2 {
+:where(body:not([data-page="index"])) .step-2 {
   left: 0;
   top: 140px;
   width: 1074px;
@@ -368,7 +401,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.step-3 {
+:where(body:not([data-page="index"])) .step-3 {
   left: 0;
   top: 280px;
   width: 1074px;
@@ -376,7 +409,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.how-to-order-step-3-desc {
+:where(body:not([data-page="index"])) .how-to-order-step-3-desc {
   left: 88px;
   top: 37px;
   width: 980px;
@@ -390,7 +423,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.step-4 {
+:where(body:not([data-page="index"])) .step-4 {
   left: 0;
   top: 420px;
   width: 1074px;
@@ -398,7 +431,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.step-5 {
+:where(body:not([data-page="index"])) .step-5 {
   left: 0;
   top: 560px;
   width: 1074px;
@@ -406,7 +439,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.how-to-order-step-5-desc {
+:where(body:not([data-page="index"])) .how-to-order-step-5-desc {
   left: 88px;
   top: 37px;
   width: 980px;
@@ -420,7 +453,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.about-us-words {
+:where(body:not([data-page="index"])) .about-us-words {
   left: 640px;
   top: 2670px;
   width: 568px;
@@ -434,7 +467,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.contact-us-label {
+:where(body:not([data-page="index"])) .contact-us-label {
   left: 64px;
   top: 3328px;
   width: 500px;
@@ -449,7 +482,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.contact-words {
+:where(body:not([data-page="index"])) .contact-words {
   left: 65px;
   top: 3432px;
   width: 456px;
@@ -463,7 +496,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.contact-us-button {
+:where(body:not([data-page="index"])) .contact-us-button {
   left: 158px;
   top: 3632px;
   width: 270px;
@@ -471,7 +504,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.cta-container {
+:where(body:not([data-page="index"])) .cta-container {
   left: 0;
   top: 0;
   width: 270px;
@@ -481,7 +514,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #204b70;
 }
 
-.cta-text {
+:where(body:not([data-page="index"])) .cta-text {
   left: 0;
   top: 0;
   width: 270px;
@@ -497,7 +530,7 @@ input, textarea { font: inherit; color: inherit; }
   align-content: center;
 }
 
-.instagram-icon {
+:where(body:not([data-page="index"])) .instagram-icon {
   left: 64px;
   top: 3632px;
   width: 84px;
@@ -505,7 +538,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.instgaram-logo-container {
+:where(body:not([data-page="index"])) .instgaram-logo-container {
   left: 0;
   top: 0;
   width: 84px;
@@ -515,14 +548,14 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #466c8c;
 }
 
-.akar-icons-instagram-fill {
+:where(body:not([data-page="index"])) .akar-icons-instagram-fill {
   left: 23px;
   top: 13px;
   width: 38px;
   height: 38px;
 }
 
-.vector {
+:where(body:not([data-page="index"])) .vector {
   left: 1.58px;
   top: 1.58px;
   width: 34.83px;
@@ -531,7 +564,7 @@ input, textarea { font: inherit; color: inherit; }
   fill: #e07ae2;
 }
 
-.iframe-instagram {
+:where(body:not([data-page="index"])) .iframe-instagram {
   left: 594px;
   top: 3274px;
   width: 634px;
@@ -539,7 +572,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.iframe-container {
+:where(body:not([data-page="index"])) .iframe-container {
   left: 0;
   top: 0;
   width: 634px;
@@ -549,7 +582,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #a9cde8, 0 8px 24px -4px rgba(78, 133, 174, 0.07);
 }
 
-.profil-picture {
+:where(body:not([data-page="index"])) .profil-picture {
   left: 31px;
   top: 53px;
   width: 72px;
@@ -562,7 +595,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #8dbbde;
 }
 
-.username {
+:where(body:not([data-page="index"])) .username {
   left: 129px;
   top: 38px;
   width: 106px;
@@ -576,7 +609,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.alternate-name {
+:where(body:not([data-page="index"])) .alternate-name {
   left: 130px;
   top: 68px;
   width: 178px;
@@ -590,7 +623,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.acount-details {
+:where(body:not([data-page="index"])) .acount-details {
   left: 130px;
   top: 103px;
   width: 165px;
@@ -604,7 +637,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.instagram-post {
+:where(body:not([data-page="index"])) .instagram-post {
   left: 0;
   top: 162px;
   width: 634px;
@@ -616,14 +649,14 @@ input, textarea { font: inherit; color: inherit; }
   background-repeat: no-repeat;
 }
 
-.akar-icons-instagram-fill-2 {
+:where(body:not([data-page="index"])) .akar-icons-instagram-fill-2 {
   left: 567px;
   top: 30px;
   width: 38px;
   height: 38px;
 }
 
-.cta-box {
+:where(body:not([data-page="index"])) .cta-box {
   left: 64px;
   top: 3912px;
   width: 1152px;
@@ -631,7 +664,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.cta-container-2 {
+:where(body:not([data-page="index"])) .cta-container-2 {
   left: 0;
   top: 0;
   width: 1152px;
@@ -641,7 +674,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #204b70;
 }
 
-.pesan-sekarang {
+:where(body:not([data-page="index"])) .pesan-sekarang {
   left: 111px;
   top: 210px;
   width: 465px;
@@ -652,7 +685,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.pesan-sekarang-2 {
+:where(body:not([data-page="index"])) .pesan-sekarang-2 {
   left: 137.5px;
   top: 16px;
   width: 190px;
@@ -666,7 +699,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre;
 }
 
-.konsultasi-melalui-dm {
+:where(body:not([data-page="index"])) .konsultasi-melalui-dm {
   left: 604px;
   top: 210px;
   width: 469px;
@@ -677,7 +710,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.konsultasi-melalui-dm-2 {
+:where(body:not([data-page="index"])) .konsultasi-melalui-dm-2 {
   left: 112px;
   top: 17px;
   width: 245px;
@@ -691,7 +724,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre;
 }
 
-.cta-desc {
+:where(body:not([data-page="index"])) .cta-desc {
   left: 159px;
   top: 125.34px;
   width: 844px;
@@ -705,7 +738,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.cta-text-2 {
+:where(body:not([data-page="index"])) .cta-text-2 {
   left: 53px;
   top: 39.52px;
   width: 1088px;
@@ -720,7 +753,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.footer {
+:where(body:not([data-page="index"])) .footer {
   left: 0;
   top: 4265px;
   width: 1323px;
@@ -728,7 +761,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.footer-container {
+:where(body:not([data-page="index"])) .footer-container {
   left: 11px;
   top: 0;
   width: 1280px;
@@ -736,7 +769,7 @@ input, textarea { font: inherit; color: inherit; }
   background-color: #e7f5ff;
 }
 
-.sweena-logo-footer {
+:where(body:not([data-page="index"])) .sweena-logo-footer {
   left: 75px;
   top: 32px;
   width: 180px;
@@ -747,7 +780,7 @@ input, textarea { font: inherit; color: inherit; }
   background-repeat: no-repeat;
 }
 
-.tagline-footer {
+:where(body:not([data-page="index"])) .tagline-footer {
   left: 80px;
   top: 144px;
   width: 560px;
@@ -764,7 +797,7 @@ input, textarea { font: inherit; color: inherit; }
   align-content: center;
 }
 
-.copyright {
+:where(body:not([data-page="index"])) .copyright {
   left: 1010px;
   top: 152px;
   width: 221px;
@@ -780,7 +813,7 @@ input, textarea { font: inherit; color: inherit; }
   align-content: center;
 }
 
-.footer-instagram {
+:where(body:not([data-page="index"])) .footer-instagram {
   left: 1018px;
   top: 62px;
   width: 305px;
@@ -788,7 +821,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.instagram-icon-surface {
+:where(body:not([data-page="index"])) .instagram-icon-surface {
   left: 0;
   top: 30px;
   width: 47.93px;
@@ -797,7 +830,7 @@ input, textarea { font: inherit; color: inherit; }
   background-color: #f7fbff;
 }
 
-.instagram-username {
+:where(body:not([data-page="index"])) .instagram-username {
   left: 65.36px;
   top: 30px;
   width: 239.64px;
@@ -813,14 +846,14 @@ input, textarea { font: inherit; color: inherit; }
   align-content: center;
 }
 
-.akar-icons-instagram-fill-3 {
+:where(body:not([data-page="index"])) .akar-icons-instagram-fill-3 {
   left: 11.44px;
   top: 39.48px;
   width: 25.05px;
   height: 25.05px;
 }
 
-.vector-2 {
+:where(body:not([data-page="index"])) .vector-2 {
   left: 1.04px;
   top: 1.04px;
   width: 22.96px;
@@ -829,7 +862,7 @@ input, textarea { font: inherit; color: inherit; }
   fill: #285f8d;
 }
 
-.instagram-section-label {
+:where(body:not([data-page="index"])) .instagram-section-label {
   left: 0;
   top: 0;
   width: 305px;
@@ -844,7 +877,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.footer-line {
+:where(body:not([data-page="index"])) .footer-line {
   left: 0;
   top: 2px;
   width: 1280px;
@@ -852,7 +885,7 @@ input, textarea { font: inherit; color: inherit; }
   border-top: 1px solid #466c8c;
 }
 
-.sweena-logo {
+:where(body:not([data-page="index"])) .sweena-logo {
   left: 344px;
   top: 298px;
   width: 591px;
@@ -863,7 +896,7 @@ input, textarea { font: inherit; color: inherit; }
   background-repeat: no-repeat;
 }
 
-.greetings {
+:where(body:not([data-page="index"])) .greetings {
   left: 500px;
   top: 285px;
   width: 316px;
@@ -877,7 +910,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.slogan {
+:where(body:not([data-page="index"])) .slogan {
   left: 408px;
   top: 610px;
   width: 491px;
@@ -891,7 +924,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.retro-line {
+:where(body:not([data-page="index"])) .retro-line {
   color: #e07ae2;
   left: -244px;
   top: 140px;
@@ -1020,7 +1053,7 @@ input, textarea { font: inherit; color: inherit; }
 
 
 
-.retro-line-2 {
+:where(body:not([data-page="index"])) .retro-line-2 {
   color: #e07ae2;
   left: -230px;
   top: 745px;
@@ -1029,7 +1062,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.rectangle-121 {
+:where(body:not([data-page="index"])) .rectangle-121 {
   left: 61px;
   top: 1011px;
   width: 759px;
@@ -1039,7 +1072,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #a9cde8;
 }
 
-.artificial-flower-adalah-bunga-tiruan-atau-replika-yang-dibuat-dari-bahan-sintetis-maupun-non-organik-agar-menyerupai-bunga-asli {
+:where(body:not([data-page="index"])) .artificial-flower-adalah-bunga-tiruan-atau-replika-yang-dibuat-dari-bahan-sintetis-maupun-non-organik-agar-menyerupai-bunga-asli {
   left: 320px;
   top: 1134px;
   width: 458px;
@@ -1054,7 +1087,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.artificial-flower {
+:where(body:not([data-page="index"])) .artificial-flower {
   left: 320px;
   top: 1068px;
   width: 308px;
@@ -1069,7 +1102,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.artificial-flower-2 {
+:where(body:not([data-page="index"])) .artificial-flower-2 {
   left: 876px;
   top: 1055px;
   width: 308px;
@@ -1084,7 +1117,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.pipe-cleaner-flower {
+:where(body:not([data-page="index"])) .pipe-cleaner-flower {
   left: 77px;
   top: 1417px;
   width: 308px;
@@ -1099,7 +1132,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.artificial-flower-ilust {
+:where(body:not([data-page="index"])) .artificial-flower-ilust {
   left: 112px;
   top: 1068px;
   width: 177px;
@@ -1112,14 +1145,14 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 3px #466c8c;
 }
 
-.fluent-collections-empty-16-filled {
+:where(body:not([data-page="index"])) .fluent-collections-empty-16-filled {
   left: 250px;
   top: 1076px;
   width: 33px;
   height: 33px;
 }
 
-.vector-3 {
+:where(body:not([data-page="index"])) .vector-3 {
   left: -3.94px;
   top: 5.06px;
   width: 28.87px;
@@ -1128,7 +1161,7 @@ input, textarea { font: inherit; color: inherit; }
   fill: #ffffff;
 }
 
-.rectangle-122 {
+:where(body:not([data-page="index"])) .rectangle-122 {
   left: 408px;
   top: 1365px;
   width: 806px;
@@ -1138,7 +1171,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #a9cde8;
 }
 
-.pipe-cleaner-flower-adalah-kerajinan-tangan-populer-yang-menggunakan-kawat-fleksibel-berbulu-halus-untuk-dibentuk-menjadi-berbagai-replika-bunga-yang-estetis-berwarna-warni-dan-tahan-lama {
+:where(body:not([data-page="index"])) .pipe-cleaner-flower-adalah-kerajinan-tangan-populer-yang-menggunakan-kawat-fleksibel-berbulu-halus-untuk-dibentuk-menjadi-berbagai-replika-bunga-yang-estetis-berwarna-warni-dan-tahan-lama {
   left: 453px;
   top: 1472px;
   width: 509px;
@@ -1153,7 +1186,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.pipe-cleaner-flower-2 {
+:where(body:not([data-page="index"])) .pipe-cleaner-flower-2 {
   left: 460px;
   top: 1411px;
   width: 308px;
@@ -1168,7 +1201,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.artificial-flower-ilust-2 {
+:where(body:not([data-page="index"])) .artificial-flower-ilust-2 {
   left: 990px;
   top: 1444px;
   width: 177px;
@@ -1181,23 +1214,24 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 3px #466c8c;
 }
 
-.fluent-collections-empty-16-filled-2 {
+:where(body:not([data-page="index"])) .fluent-collections-empty-16-filled-2 {
   left: 1128px;
   top: 1452px;
   width: 33px;
   height: 33px;
 }
 
-.navbar {
+:where(body:not([data-page="index"])) .navbar {
+  position: sticky;
   left: 64px;
   top: 24px;
   width: 1171px;
   height: 87px;
   filter: drop-shadow(0 4px 4px rgba(78, 133, 174, 0.25));
-  overflow: hidden;
 }
 
-.navbar-container {
+:where(body:not([data-page="index"])) .navbar-container {
+  position: sticky;
   left: 272px;
   top: 11px;
   width: 690px;
@@ -1207,9 +1241,8 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #a9cde8, 0 8px 24px -4px rgba(78, 133, 174, 0.07);
 }
 
-.selected {
+:where(body:not([data-page="index"])) .selected {
   left: 292px;
-  top: 25px;
   width: 130px;
   height: 48px;
   border-radius: 24px 24px 24px 24px;
@@ -1217,7 +1250,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #a9cde8;
 }
 
-.how-to-order {
+:where(body:not([data-page="index"])) .how-to-order {
   left: 626px;
   top: 36px;
   width: 150px;
@@ -1231,7 +1264,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.about-us {
+:where(body:not([data-page="index"])) .about-us {
   left: 815px;
   top: 36px;
   width: 110px;
@@ -1245,7 +1278,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.cart {
+:where(body:not([data-page="index"])) .cart {
   left: 1008px;
   top: 0;
   width: 163px;
@@ -1253,7 +1286,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.cart-button {
+:where(body:not([data-page="index"])) .cart-button {
   left: 0;
   top: 5px;
   width: 158px;
@@ -1263,14 +1296,14 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #5e91b8;
 }
 
-.basket {
+:where(body:not([data-page="index"])) .basket {
   left: 58px;
   top: 22px;
   width: 48px;
   height: 43px;
 }
 
-.vector-4 {
+:where(body:not([data-page="index"])) .vector-4 {
   left: 0;
   top: 2.69px;
   width: 48px;
@@ -1279,7 +1312,7 @@ input, textarea { font: inherit; color: inherit; }
   fill: #285f8d;
 }
 
-.amount-container {
+:where(body:not([data-page="index"])) .amount-container {
   left: 128px;
   top: 0;
   width: 35px;
@@ -1288,7 +1321,7 @@ input, textarea { font: inherit; color: inherit; }
   fill: #e07ae2;
 }
 
-.item-amount {
+:where(body:not([data-page="index"])) .item-amount {
   left: 128px;
   top: 0;
   width: 35px;
@@ -1304,7 +1337,7 @@ input, textarea { font: inherit; color: inherit; }
   align-content: center;
 }
 
-.logo {
+:where(body:not([data-page="index"])) .logo {
   left: 0;
   top: 8px;
   width: 231px;
@@ -1312,7 +1345,7 @@ input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-.home-button {
+:where(body:not([data-page="index"])) .home-button {
   left: 0;
   top: 3px;
   width: 231px;
@@ -1322,7 +1355,7 @@ input, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px #5e91b8;
 }
 
-.sweena-logo-2 {
+:where(body:not([data-page="index"])) .sweena-logo-2 {
   left: 38px;
   top: 0;
   width: 155px;
@@ -1333,7 +1366,7 @@ input, textarea { font: inherit; color: inherit; }
   background-repeat: no-repeat;
 }
 
-.catalog {
+:where(body:not([data-page="index"])) .catalog {
   left: 482px;
   top: 36px;
   width: 100px;
@@ -1347,7 +1380,7 @@ input, textarea { font: inherit; color: inherit; }
   white-space: pre-wrap;
 }
 
-.home {
+:where(body:not([data-page="index"])) .home {
   left: 330px;
   top: 36px;
   width: 80px;
@@ -1365,7 +1398,7 @@ input, textarea { font: inherit; color: inherit; }
   left: 0;
   top: 0;
   width: 402px;
-  height: 2516px;
+  height: calc(2516px + var(--m-hero-shift));
   background-color: #eaf5ff;
 }
 
@@ -1552,76 +1585,59 @@ input, textarea { font: inherit; color: inherit; }
   left: 0;
   top: 60px;
   width: 402px;
-  height: 2392px;
+  height: calc(2392px + var(--m-hero-shift));
 }
 
 .scroll-content {
   left: 0;
   top: 0;
   width: 402px;
-  height: 2392px;
+  height: calc(2392px + var(--m-hero-shift));
 }
+
+/* ---------- Hero mobile (kanvas 402px) ----------
+   Susunannya sama dengan hero desktop: teks dan tombol di kiri, buket di kanan. Ukuran mengikuti desain Figma mobile.
+   Tinggi hero diatur lewat --m-hero-height; semua bagian di bawahnya ikut bergeser sebesar --m-hero-shift
+   (selisih dari acuan 253px). Jika --m-hero-height diubah, samakan juga data-height pada .fit--mobile
+   di index.html (2516 + shift). */
+:root { --m-hero-height: 325px; --m-hero-shift: calc(var(--m-hero-height) - 253px); }
+.home-2 .hero ~ * { margin-top: var(--m-hero-shift); }
 
 .hero {
   left: 0;
   top: 8px;
   width: 402px;
-  height: 298px;
+  height: var(--m-hero-height);
   overflow: hidden;
 }
 
-.halo-sweeners-welcome-to-sweena {
-  left: 18px;
-  top: 37px;
-  width: 362px;
-  height: 15px;
-  font-family: 'Poppins', sans-serif;
-  font-size: 10px;
-  font-weight: 500;
-  color: #285f8d;
-  line-height: 1.45;
-  text-align: center;
-  white-space: pre-wrap;
-}
+.home-2 .home-hero { position: absolute; left: 0; top: 0; width: 402px; height: var(--m-hero-height); }
+.home-2 .home-hero :is(div, p, a) { position: static; }
+.home-2 .home-hero__content { display: flex; flex-direction: column; align-items: flex-start; padding-top: 72px; }
+.home-2 .home-hero > .home-hero__content { position: relative; z-index: 1; }   /* teks selalu di atas gambar */
+.home-2 .home-hero__greeting { margin: 0 0 0 20px; font: 500 10px/15px var(--font-body); color: var(--c-accent); white-space: nowrap; }
+.home-2 .home-hero__title { margin: 20px 0 0 15px; font: 400 24px/35px var(--font-display); color: var(--c-accent); white-space: nowrap; }
+.home-2 .home-hero__title > span { display: block; }
+.home-2 .home-hero__title > .home-hero__title-accent { color: var(--c-pink); }
+.home-2 .home-hero__desc { width: 224px; margin: 9px 0 0 17px; font: 400 6px/9px var(--font-body); color: var(--c-muted); }
+.home-2 .home-hero__actions { display: flex; gap: 11px; margin: 28px 0 0 14px; }
+.home-2 .home-hero__button { display: grid; place-items: center; height: 28px; border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--c-ink); font: 600 10px/14px var(--font-body); }
+.home-2 .home-hero__button--catalog { width: 88px; background: var(--c-primary); color: var(--c-ink); }
+.home-2 .home-hero__button--contact { width: 97px; background: #dd7edc; color: #fff; font-size: 9px; }
+/* Buket sengaja sedikit keluar dari tepi kanan (seperti desain). Cermin horizontal hanya pada <img>. */
+.home-2 .home-hero__image { position: absolute; left: 244px; top: 43px; display: block; width: 178px; height: 212px; object-fit: cover; transform: scaleX(-1); }
 
-.bouquets-and-logo {
-  left: 22px;
-  top: 55px;
-  width: 357px;
-  height: 137px;
-}
-
-.sweena-hero-logo {
-  left: 37px;
-  top: 14px;
-  width: 288px;
-  height: 128px;
-  background-image: url(images/logo-sweena.png);
-  background-size: 346.99px 336.49px;
-  background-position: -33.31px -102.83px;
-  background-repeat: no-repeat;
-}
-
-.a-little-flower-a-lot-of-happiness {
-  left: 18px;
-  top: 190px;
-  width: 362px;
-  height: 20px;
-  font-family: 'DM Serif Display', sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  color: #285f8d;
-  line-height: 1.45;
-  text-align: center;
-  white-space: pre-wrap;
-}
+/* Garis retro hero mobile memakai kotak 8px; jarak antar kotak dihitung script.js dari tinggi garis */
+.home-2 .retro-square { width: 8px; height: 8px; }
+.home-2 .retro-square:nth-child(even) { top: 8px; }
 
 .retro-line-3 {
   color: #dd7edc;
-  left: -4px;
-  top: 220px;
+  left: -14px;
+  top: calc(var(--m-hero-height) - 16px);
   width: 420px;
-  height: 28px;
+  height: 16px;
   overflow: hidden;
 }
 
@@ -1657,10 +1673,10 @@ input, textarea { font: inherit; color: inherit; }
 
 .retro-line-4 {
   color: #dd7edc;
-  left: -18px;
+  left: -14px;
   top: 0;
   width: 420px;
-  height: 28px;
+  height: 16px;
   overflow: hidden;
 }
 
@@ -2356,56 +2372,33 @@ input, textarea { font: inherit; color: inherit; }
 }
 
 .dot-indicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  
   left: 156px;
   top: 896px;
-  width: 72px;
+  width: 100px;
   height: 7px;
   overflow: hidden;
 }
 
-.rectangle-31-2 {
-  left: 0;
-  top: 1px;
+.dot {
+  flex-shrink: 0;
+  flex-grow: 0;
+  width: 7px;
+  height: 7px;
+  background-color: #a9cde8;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.dot.active{
   width: 22px;
   height: 5px;
   border-radius: 32px 32px 32px 32px;
-  background-color: #a9cde8;
-}
-
-.ellipse-1 {
-  left: 28px;
-  top: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #a9cde8;
-}
-
-.ellipse-2 {
-  left: 41px;
-  top: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #a9cde8;
-}
-
-.ellipse-3 {
-  left: 54px;
-  top: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #a9cde8;
-}
-
-.ellipse-4 {
-  left: 65px;
-  top: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #a9cde8;
 }
 
 .side-panel {
@@ -3123,6 +3116,246 @@ input, textarea { font: inherit; color: inherit; }
 }
 
 
+
+/* =====================================================================
+   Halaman: index – DESKTOP (hasil refactor: Grid + Flexbox, kanvas tetap 1280px)
+   - Aturan Figma lama untuk elemen desktop index dibatasi lewat
+     :where(body:not([data-page="index"])) di atas, jadi halaman lain tidak berubah.
+   - Mobile (@media max-width: 767px) dan panel keranjang tidak disentuh.
+   ===================================================================== */
+
+:root {
+  --c-bg: #eaf5ff;       --c-surface: #f7fbff;  --c-card: #ffffff;       --c-tint: #d0e9fc;
+  --c-footer: #e7f5ff;   --c-line: #a9cde8;     --c-line-mid: #8dbbde;   --c-line-strong: #5e91b8;
+  --c-ink: #204b70;      --c-accent: #285f8d;   --c-muted: #466c8c;
+  --c-primary: #91c7f0;  --c-pink: #e07ae2;     --c-pink-soft: #faaffb;
+  --font-display: 'DM Serif Display', sans-serif;
+  --font-body: 'Poppins', sans-serif;
+  --font-ui: 'Inter', sans-serif;
+  --ring: inset 0 0 0 1px var(--c-line);
+}
+
+/* Skala kanvas: semua elemen tetap di posisi relatifnya dan seluruh kanvas diperkecil mengikuti lebar layar
+   (tidak ada reflow, clipping, maupun scrollbar horizontal). Memakai `zoom`, bukan transform: scale(), karena
+   transform pada leluhur membuat position: sticky berhenti bekerja. tan(atan2(a, b)) = a/b sebagai angka murni.
+   Nilai inline width/height/transform dari fit() di script.js dikalahkan di sini. Batas skala sama dengan fit():
+   desktop maksimal 1, mobile maksimal 1.6. */
+[data-page="index"] .fit--desktop:not(.fit--overlay) { width: 1280px !important; height: 4485px !important; overflow: visible; zoom: min(1, tan(atan2(100vw, 1280px))); }
+[data-page="index"] .fit--mobile:not(.fit--overlay)  { width: 402px !important;  height: calc(2516px + var(--m-hero-shift)) !important; overflow: visible; zoom: min(1.6, tan(atan2(100vw, 402px))); }
+[data-page="index"] .fit--desktop:not(.fit--overlay) > .frame,
+[data-page="index"] .fit--mobile:not(.fit--overlay) > .frame { transform: none !important; }
+
+/* Layer Figma tidak lagi absolut di desktop index; pengecualian ditulis eksplisit di bawah */
+.landing-page :is(div, p, a, nav, footer, svg) { position: static; }
+.landing-page a { display: block; }
+.landing-page p { overflow: visible; }
+
+.landing-page { display: grid; width: 1280px; background: var(--c-bg);
+                grid-template-columns: [full-start] 64px [content-start] 231px 34px 37px 130px 150px 190px 146px 37px 34px 163px [content-end] 64px [full-end];
+  grid-template-rows: 30px 81px repeat(8, auto); }
+.landing-page > * { grid-column: content; }
+.landing-page > .hero-banner, .landing-page > .tagline-bar, .landing-page > .footer { grid-column: full; }
+.landing-page > .hero-banner { grid-row: 3; }  .landing-page > .tagline-bar { grid-row: 4; }  .landing-page > .catalog-section { grid-row: 5; }
+.landing-page > .order-section { grid-row: 6; }  .landing-page > .about-section { grid-row: 7; }  .landing-page > .contact-section { grid-row: 8; }
+.landing-page > .cta-box { grid-row: 9; }  .landing-page > .footer { grid-row: 10; }
+.landing-page .section-title { font: 400 44px/1.45 var(--font-display); letter-spacing: -.03em; color: var(--c-ink); }
+
+/* ---------- Navbar ----------
+   nav.navbar dibuat display: contents, jadi pil logo, kontainer menu, tautan, dan keranjang menjadi item grid
+   .landing-page dan masing-masing menempel (sticky) di atas layar. Tiap item membentang dari baris 2 sampai akhir
+   halaman agar rentang sticky-nya sepanjang halaman. Semua item setinggi 76px dan sejajar di atas,
+   sehingga posisi relatifnya sama saat menempel maupun tidak. */
+.landing-page .navbar { display: contents; }
+.landing-page .logo, .landing-page .navbar-container, .landing-page .selected, .landing-page .navbar > a, .landing-page .cart {
+  position: sticky; top: 32px; z-index: 1000; grid-row: 2 / -1; align-self: start; height: 76px; }
+.landing-page .logo { border-radius: 48px ; grid-column: 2; display: grid; background: var(--c-bg); filter: drop-shadow(0 4px 4px rgba(78, 133, 174, .25)); }
+.landing-page .logo > * { grid-area: 1 / 1; }
+.landing-page .home-button, .landing-page .cart-button { height: 76px; border-radius: 48px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line-strong); }
+.landing-page .sweena-logo-2 { top: 32px;place-self: center; width: 155px; height: 79px; background: url(images/logo-sweena.png) no-repeat -17.93px -49.42px / 186.75px 187.2px; }
+.landing-page .navbar-container { grid-column: 4 / 10; border-radius: 48px; background: var(--c-surface);
+  box-shadow: var(--ring), 0 8px 24px -4px rgba(78, 133, 174, .07); filter: drop-shadow(0 4px 4px rgba(78, 133, 174, .25)); }
+/* Pil penanda menu aktif. script.js (scrollspy) mengisi data-section; sebelum itu pil tidak tampil. */
+.landing-page .selected { grid-column: 5; display: grid; align-items: center; visibility: hidden; }
+.landing-page .selected[data-section] { visibility: visible; }
+.landing-page .selected[data-section="home"]    { grid-column: 5; }
+.landing-page .selected[data-section="catalog"] { grid-column: 6; }
+.landing-page .selected[data-section="order"]   { grid-column: 7; }
+.landing-page .selected[data-section="about"]   { grid-column: 8; }
+.landing-page .selected::before { content: ""; height: 48px; border-radius: 24px; box-shadow: var(--ring); }
+
+/* =====================================================================
+   >>> WARNA HIGHLIGHT NAVBAR / NAVBAR HIGHLIGHT COLOR <<<
+   Selector : .landing-page .selected::before   (pil menu aktif, desktop)
+              .mobile-menu a.is-active          (menu aktif, mobile)
+   Property : background  (latar menu aktif)  = #91C7F0
+   Warna teks menu aktif  : property `color`  = #FFFFFF
+              (selector .landing-page .navbar > a.is-active, .mobile-menu a.is-active)
+   Ganti nilai di dua aturan tepat di bawah ini.
+   ===================================================================== */
+.landing-page .selected::before,
+.mobile-menu a.is-active { background: #91C7F0; }
+.landing-page .navbar > a.is-active,
+.mobile-menu a.is-active { color: #FFFFFF; }
+
+.landing-page .navbar > a { display: grid; place-items: center; font: 700 17px/1.45 var(--font-body); color: var(--c-muted); white-space: nowrap; }
+.landing-page .home { grid-column: 5; }
+.landing-page .catalog { grid-column: 6; }
+.landing-page .how-to-order { grid-column: 7; }
+.landing-page .about-us { grid-column: 8; }
+.landing-page .cart { grid-column: 11; display: grid; width: 158px; background: var(--c-bg); }
+.landing-page .cart-button { grid-area: 1 / 1; width: 158px; filter: drop-shadow(0 4px 4px rgba(78, 133, 174, .25)); }
+.landing-page .basket { position: relative; grid-area: 1 / 1; place-self: center; width: 48px; height: 38px; }
+.landing-page .vector-4 { display: block; width: 48px; height: 37.63px; overflow: visible; fill: var(--c-accent); }
+.landing-page .amount-container { position: absolute; top: -5px; right: -5px; width: 35px; height: 35px; overflow: visible; fill: var(--c-pink); }
+.landing-page .item-amount { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 35px; height: 35px;
+  font: 600 16px/1.45 var(--font-ui); color: var(--c-ink); text-align: center; }
+
+/* ---------- Hero ----------
+   Isi header: .retro-line, section.home-hero (id="home"), .retro-line-2.
+   Semua ukuran dalam px kanvas 1280 (diperkecil otomatis oleh aturan zoom di atas).
+   Tinggi banner 28 + 576 + 28 = 632px, sama dengan hero lama, jadi bagian di bawahnya tidak bergeser. */
+.landing-page .hero-banner { display: flex; flex-direction: column; margin-top: 29px; }
+.landing-page .retro-line, .landing-page .retro-line-2 { position: relative; width: 1280px; height: 28px; overflow: hidden; color: var(--c-pink); }
+[class^="retro-line"] .retro-square { position: absolute; }   /* left dihitung script.js */
+.landing-page .home-hero { display: grid; grid-template-columns: 85px minmax(0, 1fr) 396px; height: 576px; }
+.landing-page .home-hero__content { grid-area: 1 / 2; padding-top: 64px; }
+.landing-page .home-hero__greeting { margin-left: 15px; font: 500 19px/30px var(--font-body); color: var(--c-accent); }
+/* Judul utama: tepi kirinya = kolom pertama .home-hero (85px dari tepi kiri kanvas) */
+.landing-page .home-hero__title { margin: 21px 0 0; font: 400 80px/100px var(--font-display); color: var(--c-accent); white-space: nowrap; }
+.landing-page .home-hero__title > span { display: block; }
+.landing-page .home-hero__title > .home-hero__title-accent { color: var(--c-pink); }
+.landing-page .home-hero__desc { max-width: 700px; margin: 21px 0 0 6px; font: 400 20px/31px var(--font-body); color: var(--c-muted); }
+.landing-page .home-hero__actions { display: flex; gap: 30px; margin: 28px 0 0 3px; }
+.landing-page .home-hero__button { display: grid; place-items: center; height: 48px; border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--c-ink); font: 600 16px/1.5 var(--font-body); }
+.landing-page .home-hero__button--catalog { width: 240px; background: var(--c-primary); color: var(--c-ink); }
+.landing-page .home-hero__button--contact { width: 262px; background: #dd7edc; color: #fff; font-size: 15px; }
+/* Cermin horizontal HANYA pada gambar, bukan pada pembungkusnya, agar teks tidak ikut terbalik */
+.landing-page .home-hero__image { grid-area: 1 / 3; display: block; width: 396px; height: 473px; margin-top: 64px; object-fit: cover; transform: scaleX(-1); }
+
+/* ---------- Tagline berjalan ---------- */
+.landing-page .tagline-bar { display: grid; height: 66px; margin-top: 16px; overflow: hidden; }
+.landing-page .tagline-container { grid-area: 1 / 1; background: var(--c-surface); }
+.landing-page .tagline { grid-area: 1 / 1; align-self: center; min-width: 0; font: 500 24px/1.5 var(--font-body); color: var(--c-accent); white-space: pre; }
+
+/* ---------- Featured Collection ---------- */
+.landing-page .catalog-section { margin-top: 58px; }
+.landing-page .collections { display: grid; grid-template-columns: 346px 413px 393px; row-gap: 41px; margin-top: 35px; align-items: center; }
+.landing-page .collection-card { grid-column: 1 / 3; display: grid; min-height: 313px; grid-template-columns: 51px 177px 31px 1fr 42px; grid-template-rows: 57px auto 19px auto 1fr; }
+.landing-page .collection-card--reverse { grid-column: 2 / 4; grid-template-columns: 45px 1fr 28px 177px 47px; grid-template-rows: 45px auto 19px auto 1fr; }
+.landing-page .rectangle-121, .landing-page .rectangle-122 { grid-area: 1 / 1 / -1 / -1; border-radius: 32px; background: var(--c-card); box-shadow: var(--ring); }
+.landing-page .collection-card__media { position: relative; grid-area: 2 / 2 / 5 / 3; align-self: start; width: 177px; height: 177px; }
+.landing-page .collection-card--reverse .collection-card__media { grid-area: 1 / 4 / -1 / 5; align-self: center; }
+.landing-page .artificial-flower-ilust, .landing-page .artificial-flower-ilust-2 { width: 177px; height: 177px; border-radius: 16px; box-shadow: inset 0 0 0 3px var(--c-muted);
+  background-size: cover; background-position: center; background-repeat: no-repeat; }
+.landing-page .artificial-flower-ilust { background-image: url(images/kategori-artificial-flower.jpg); }
+.landing-page .artificial-flower-ilust-2 { background-image: url(images/kategori-pipe-cleaner-flower.jpg); }
+.landing-page .fluent-collections-empty-16-filled, .landing-page .fluent-collections-empty-16-filled-2 { position: absolute; top: 8px; right: 6px; width: 33px; height: 33px; }
+.landing-page .vector-3 { display: block; width: 28.87px; height: 28.87px; margin: 5px 0 0 -4px; overflow: visible; fill: #fff; }
+.landing-page .artificial-flower, .landing-page .pipe-cleaner-flower-2 { grid-row: 2; font: italic 400 31px/1.5 var(--font-display); color: var(--c-accent); }
+.landing-page .artificial-flower { grid-column: 4; }
+.landing-page .pipe-cleaner-flower-2 { grid-column: 2; }
+.landing-page .artificial-flower-adalah-bunga-tiruan-atau-replika-yang-dibuat-dari-bahan-sintetis-maupun-non-organik-agar-menyerupai-bunga-asli,
+.landing-page .pipe-cleaner-flower-adalah-kerajinan-tangan-populer-yang-menggunakan-kawat-fleksibel-berbulu-halus-untuk-dibentuk-menjadi-berbagai-replika-bunga-yang-estetis-berwarna-warni-dan-tahan-lama {
+  grid-row: 4; font: italic 400 21px/1.5 var(--font-body); color: #000; text-align: justify; }
+.landing-page .artificial-flower-adalah-bunga-tiruan-atau-replika-yang-dibuat-dari-bahan-sintetis-maupun-non-organik-agar-menyerupai-bunga-asli { grid-column: 4; }
+.landing-page .pipe-cleaner-flower-adalah-kerajinan-tangan-populer-yang-menggunakan-kawat-fleksibel-berbulu-halus-untuk-dibentuk-menjadi-berbagai-replika-bunga-yang-estetis-berwarna-warni-dan-tahan-lama { grid-column: 2; }
+.landing-page .artificial-flower-2, .landing-page .pipe-cleaner-flower { max-width: 308px; font: italic 400 72px/1.5 var(--font-display); color: var(--c-accent); }
+.landing-page .artificial-flower-2 { grid-column: 3; grid-row: 1; padding-left: 53px; }
+.landing-page .pipe-cleaner-flower { grid-column: 1; grid-row: 2; padding-left: 13px; }
+.collection-card--reverse { grid-row: 2; }
+.landing-page .collection-name__lead { font-size: 54px; }
+.landing-page .collection-name__tail { font-size: 60px; }
+
+/* ---------- How to order: kartu = sel grid; permukaan & isi berbagi baris lewat subgrid ---------- */
+.landing-page .order-section { display: grid; grid-template-rows: auto repeat(5, minmax(122px, auto)); row-gap: 18px; margin-top: 44px; }
+.landing-page .how-to-order-label { margin-bottom: 6px; }
+.landing-page .order-step-1-surface, .landing-page .order-step-2-surface, .landing-page .order-step-3-surface,
+.landing-page .order-step-4-surface, .landing-page .order-step-5-surface { grid-column: 1; border-radius: 20px; background: var(--c-surface); box-shadow: var(--ring); }
+.landing-page .order-step-1-surface { grid-row: 2; }
+.landing-page .order-step-2-surface { grid-row: 3; }
+.landing-page .order-step-3-surface { grid-row: 4; }
+.landing-page .order-step-4-surface { grid-row: 5; }
+.landing-page .order-step-5-surface { grid-row: 6; }
+.landing-page .how-to-order-steps { grid-area: 2 / 1 / 7 / 2; display: grid; grid-template-rows: subgrid; }
+.landing-page .step-1 { grid-row: 1; } .landing-page .step-2 { grid-row: 2; } .landing-page .step-3 { grid-row: 3; }
+.landing-page .step-4 { grid-row: 4; } .landing-page .step-5 { grid-row: 5; }
+.landing-page .how-to-order-steps > div { display: grid; grid-template-columns: 88px 1fr; align-content: start; padding: 18px 54px 18px 24px; }
+.landing-page .how-to-order-step-1 { grid-row: 1 / 3; margin-top: 4px; font: 400 30px/1.45 var(--font-display); color: var(--c-accent); }
+.landing-page .how-to-order-step-1-text { font: 400 21px/1.45 var(--font-display); color: var(--c-ink); }
+.landing-page .how-to-order-step-1-desc, .landing-page .how-to-order-step-3-desc, .landing-page .how-to-order-step-5-desc {
+  grid-column: 2; margin-top: 7px; font: 400 16px/1.45 var(--font-ui); color: var(--c-muted); text-align: justify; }
+
+/* ---------- About: kolase = area grid yang saling menimpa ---------- */
+.landing-page .about-section { display: grid; grid-template-columns: 494px 1fr; column-gap: 82px; align-items: start; margin-top: 73px; }
+.landing-page .about-us-label { grid-column: 1 / -1; margin-bottom: 30px; }
+.landing-page .about-us-image { display: grid; grid-template-columns: 194px 116px 184px; grid-template-rows: 176px 214px 146px; }
+.landing-page .about-us-image-2, .landing-page .about-us-image-3 { border-radius: 24px; background-size: cover; background-position: center; background-repeat: no-repeat; }
+.landing-page .about-us-image-2 { grid-area: 1 / 1 / 3 / 3; background-image: url(images/about-buket-pita-kotak.jpg); }
+.landing-page .about-us-image-3 { grid-area: 2 / 2 / 4 / 4; background-image: url(images/produk-blooming-aurora-bouquet.jpg); }
+.landing-page .about-us-words, .landing-page .contact-words { font: 400 20px/1.45 var(--font-body); color: var(--c-muted); text-align: justify; white-space: pre-wrap; }
+.landing-page .about-us-words { max-width: 568px; }
+
+/* ---------- Contact ---------- */
+.landing-page .contact-section { display: grid; grid-template-columns: minmax(0, 1fr) 634px; align-items: start; margin-top: 68px; }
+.landing-page .contact-section__text { padding-top: 54px; }
+.landing-page .contact-words { max-width: 456px; margin-top: 40px; }
+.landing-page .contact-actions { display: flex; gap: 10px; margin-top: 55px; }
+.landing-page .instagram-icon, .landing-page .contact-us-button { display: grid; height: 64px; }
+.landing-page .instagram-icon { width: 84px; }
+.landing-page .contact-us-button { width: 270px; }
+.landing-page .instagram-icon > *, .landing-page .contact-us-button > * { grid-area: 1 / 1; }
+.landing-page .instgaram-logo-container { border-radius: 16px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-muted); }
+.landing-page .akar-icons-instagram-fill, .landing-page .akar-icons-instagram-fill-2 { width: 38px; height: 38px; }
+.landing-page .akar-icons-instagram-fill { place-self: center; }
+.landing-page .vector { display: block; width: 34.83px; height: 34.83px; margin: 1.58px; overflow: visible; fill: var(--c-pink); }
+.landing-page .cta-container { border-radius: 12px; background: var(--c-primary); box-shadow: inset 0 0 0 1px var(--c-ink); }
+.landing-page .cta-text { display: grid; place-items: center; font: 500 18px/1.45 var(--font-ui); color: var(--c-ink); text-align: center; }
+
+.landing-page .iframe-instagram { display: grid; align-self: start; overflow: hidden; border-radius: 24px;
+  grid-template-columns: 31px 72px 26px 1fr 38px 29px; grid-template-rows: 38px 29px 30px 29px 36px 417px; }
+.landing-page .iframe-container { grid-area: 1 / 1 / -1 / -1; border-radius: 24px; background: var(--c-surface); box-shadow: var(--ring), 0 8px 24px -4px rgba(78, 133, 174, .07); }
+.landing-page .profil-picture { grid-area: 1 / 2 / 5 / 3; align-self: start; margin-top: 53px; width: 72px; height: 72px; border-radius: 50%;
+  background: url(images/profil-instagram-sweena.jpg) center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--c-line-mid); }
+.landing-page .username, .landing-page .alternate-name, .landing-page .acount-details { grid-column: 4; font-family: var(--font-ui); color: var(--c-ink); line-height: 1.45; }
+.landing-page .username { grid-row: 2; font-size: 20px; font-weight: 600; }
+.landing-page .alternate-name { grid-row: 3; margin-top: 1px; font-size: 20px; font-weight: 400; }
+.landing-page .acount-details { grid-row: 4; margin-top: 6px; font-size: 16px; font-weight: 400; }
+.landing-page .akar-icons-instagram-fill-2 { grid-area: 1 / 5; margin-top: 30px; }
+.landing-page .instagram-post { grid-area: 6 / 1 / 7 / -1; border-radius: 0 0 24px 24px; background: url(images/postingan-instagram.jpg) center / cover no-repeat; }
+
+/* ---------- CTA ---------- */
+.landing-page .cta-box { display: grid; grid-template-columns: 111px 465px 28px 469px 79px; grid-template-rows: 40px 77px 8px 56px 29px 67px 29px; margin-top: 59px; }
+.landing-page .cta-container-2 { grid-area: 1 / 1 / -1 / -1; border-radius: 28px; background: var(--c-tint); box-shadow: inset 0 0 0 1px var(--c-ink); }
+.landing-page .cta-text-2 { grid-area: 2 / 1 / 3 / -1; font: 400 47px/1.45 var(--font-display); letter-spacing: -.03em; color: var(--c-ink); text-align: center; }
+.landing-page .cta-desc { grid-area: 4 / 1 / 5 / -1; justify-self: center; max-width: 844px; font: 400 17px/1.45 var(--font-body); color: var(--c-muted); text-align: center; }
+.landing-page .pesan-sekarang, .landing-page .konsultasi-melalui-dm { display: grid; place-items: center; grid-row: 6; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--c-ink); }
+.landing-page .pesan-sekarang { grid-column: 2; background: var(--c-primary); }
+.landing-page .konsultasi-melalui-dm { grid-column: 4; background: var(--c-pink); }
+.landing-page .pesan-sekarang-2 { font: 600 23px/1.5 var(--font-body); color: var(--c-ink); white-space: pre; }
+.landing-page .konsultasi-melalui-dm-2 { font: 600 22px/1.5 var(--font-body); color: #fff; white-space: pre; }
+
+/* ---------- Footer ---------- */
+.landing-page .footer { display: grid; margin-top: 47px; font-family: var(--font-ui); color: var(--c-ink);
+  grid-template-columns: 75px 180px 1fr 221px 49px; grid-template-rows: 32px 91px 21px 24px 52px; }
+.landing-page .footer-container { grid-area: 1 / 1 / -1 / -1; background: var(--c-footer); }
+.landing-page .footer-line { grid-area: 1 / 1 / 2 / -1; align-self: start; margin-top: 2px; border-top: 1px solid var(--c-muted); }
+.landing-page .sweena-logo-footer { grid-area: 2 / 2; background: url(images/logo-sweena.png) no-repeat -20.82px -57.05px / 216.87px 216.11px; }
+.landing-page .tagline-footer { grid-area: 4 / 2 / 5 / 4; margin-left: 5px; font-size: 13px; line-height: 22px; letter-spacing: .04em; font-weight: 400; }
+.landing-page .copyright { grid-area: 4 / 4; margin-top: 10px; font: 400 12px/20px var(--font-ui); text-align: center; }
+.landing-page .footer-instagram { grid-area: 2 / 4 / 5 / 5; align-self: start; margin: 30px 0 0 8px; display: grid; grid-template-columns: 48px 1fr; grid-template-rows: 18px 44px; row-gap: 12px; }
+.landing-page .instagram-section-label { grid-column: 1 / -1; font: 500 11px/18px var(--font-ui); letter-spacing: .12em; }
+.landing-page .instagram-icon-surface { grid-area: 2 / 1; border-radius: 50%; background: var(--c-surface); }
+.landing-page .akar-icons-instagram-fill-3 { grid-area: 2 / 1; place-self: center; width: 25px; height: 25px; }
+.landing-page .vector-2 { display: block; width: 22.96px; height: 22.96px; margin: 1.04px; overflow: visible; fill: var(--c-accent); }
+.landing-page .instagram-username { grid-area: 2 / 2; align-self: center; margin-left: 17px; font: 500 18px/26px var(--font-ui); }
+
+/* ---------- Mobile (index): header menempel ----------
+   brand-and-cart menempel di atas layar. Induknya (.mobile-header) dibuat setinggi halaman, tanpa latar dan
+   tanpa overflow, supaya rentang sticky sepanjang halaman; klik tetap lolos ke konten di bawahnya. */
+[data-page="index"] .mobile-header { height: 100%; overflow: visible; background: none; pointer-events: none; }
+[data-page="index"] .brand-and-cart { position: sticky; top: 0; z-index: 1000; pointer-events: auto; background: #ffffff; }
+
 /* ============ Halaman: kategori-artificial (hasil konversi desain Figma) ============ */
 
 .kategori-af {
@@ -3191,7 +3424,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 229.77px;
   height: 234.8px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-mawar.jpg);
+  background-image: url(images/produk-af-Mawar.png);
   background-size: 298.48px 504.13px;
   background-position: -31.23px -108.46px;
   background-repeat: no-repeat;
@@ -3281,7 +3514,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 229.77px;
   height: 231.45px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-blooming-tulip.jpg);
+  background-image: url(images/produk-af-BloomingTulip.png);
   background-size: 251.98px 419.51px;
   background-position: -10.4px -28.81px;
   background-repeat: no-repeat;
@@ -3376,7 +3609,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 229.77px;
   height: 234.8px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-sunny-sky-petals.jpg);
+  background-image: url(images/produk-af-Sunnyskypetal.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -3442,7 +3675,7 @@ input, textarea { font: inherit; color: inherit; }
 }
 
 .retro-line-5 {
-  color: #5e91b8;
+  color: var(--c-pink);
   left: -183px;
   top: 1295px;
   width: 1680px;
@@ -3660,7 +3893,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 137px;
   height: 140px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-mawar.jpg);
+  background-image: url(images/produk-af-Mawar.png);
   background-size: 177.97px 300.59px;
   background-position: -18.62px -64.67px;
   background-repeat: no-repeat;
@@ -3750,7 +3983,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 137px;
   height: 134px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-sunny-sky-petals.jpg);
+  background-image: url(images/produk-af-Sunnyskypetal.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -3816,7 +4049,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 137px;
   height: 138px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-blooming-tulip.jpg);
+  background-image: url(images/produk-af-BloomingTulip.png);
   background-size: 150.24px 250.13px;
   background-position: -6.2px -17.18px;
   background-repeat: no-repeat;
@@ -3921,7 +4154,7 @@ input, textarea { font: inherit; color: inherit; }
 }
 
 .retro-line-6 {
-  color: #5e91b8;
+  color: var(--c-pink);
   left: -9px;
   top: 670px;
   width: 420px;
@@ -4125,7 +4358,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 229.77px;
   height: 234.8px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-sunflower.jpg);
+  background-image: url(images/produk-pc-Sunflower.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -4151,7 +4384,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 229.77px;
   height: 234.8px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-happy-bloom.jpg);
+  background-image: url(images/produk-pc-HappyBloom.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -4163,11 +4396,11 @@ input, textarea { font: inherit; color: inherit; }
   width: 35px;
   height: 35px;
   border-radius: 50%;
-  background-color: #e07ae2;
+  background-color: var(--c-pink);
 }
 
 .retro-line-7 {
-  color: #5e91b8;
+  color: var(--c-pink);
   left: -183px;
   top: 1297px;
   width: 1680px;
@@ -4189,7 +4422,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 137px;
   height: 140px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-sunflower.jpg);
+  background-image: url(images/produk-pc-Sunflower.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -4238,7 +4471,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 137px;
   height: 134px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-happy-bloom.jpg);
+  background-image: url(images/produk-pc-HappyBloom.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -4282,7 +4515,7 @@ input, textarea { font: inherit; color: inherit; }
 }
 
 .retro-line-8 {
-  color: #5e91b8;
+  color: var(--c-pink);
   left: -16px;
   top: 802px;
   width: 420px;
@@ -5864,4 +6097,166 @@ input, textarea { font: inherit; color: inherit; }
   line-height: 16px;
   text-align: center;
   white-space: pre-wrap;
+}
+
+/* ============ Halaman: kategori-artificial – DESKTOP (>= 768px): area katalog ============
+   Hanya area produk di antara header dan footer. Kartu disusun dengan Flex (baris) + Grid (isi kartu);
+   aturan Figma lama (kelas .card-product-*, .mawar-*, .harga-* ...) dipakai juga oleh kategori-pipecleaner,
+   jadi semua override di sini dibatasi ke [data-page="kategori-artificial"] dan varian desktop. */
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row { display: flex; align-items: flex-start; }
+[data-page="kategori-artificial"] .fit--desktop .product-row--single  { left: 54px; top: 258px; gap: 23px; }
+[data-page="kategori-artificial"] .fit--desktop .product-row--bouquet { left: 48px; top: 806px; gap: 28px; }
+[data-page="kategori-artificial"] .fit--desktop .single  { top: 177px; }   /* judul kategori, mengikuti posisi kartu */
+[data-page="kategori-artificial"] .fit--desktop .bouquet { top: 725px; }
+[data-page="kategori-artificial"] .fit--desktop .product-row--single .card-product-blooming-tulip { order: -1; }   /* Blooming Tulip di kiri, sesuai desain */
+
+/* Kartu: kolom [isi | tombol +], baris [foto, nama, warna, harga] */
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-product] {
+  position: relative; left: auto; top: auto; flex: none; overflow: visible;
+  display: grid; grid-template-columns: minmax(0, 1fr) 42px; grid-template-rows: auto auto auto 1fr; column-gap: 8px;
+  padding: 20px 17px 17px;
+}
+[data-page="kategori-artificial"] .fit--desktop .product-row--single  [data-product] { width: 273px; height: 417px; }
+[data-page="kategori-artificial"] .fit--desktop .product-row--bouquet [data-product] { width: 287px; height: 429.6px; padding-bottom: 20px; }
+/* latar kartu (div pertama) menutupi seluruh kartu; isi kartu diberi position: relative agar tampil di atasnya */
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-product] > div:first-child { left: 0; top: 0; width: 100%; height: 100%; }
+
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-field="image"] {
+  position: relative; left: auto; top: auto; grid-column: 1 / -1; grid-row: 1; width: auto; height: 240px; }
+[data-page="kategori-artificial"] .fit--desktop .product-row--bouquet [data-field="image"] { height: 250px; }
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-field="name"] {
+  position: relative; left: auto; top: auto; grid-column: 1 / -1; grid-row: 2; width: auto; height: auto; margin-top: 12px; }
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-field="price"] {
+  position: relative; left: auto; top: auto; grid-column: 1; grid-row: 4; align-self: end; width: auto; height: auto; margin-bottom: 4px; }
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-action="add-to-cart"] {
+  position: relative; left: auto; top: auto; grid-column: 2; grid-row: 4; align-self: end; width: 42px; height: 42px; }
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-action="add-to-cart"] > div { left: 0; top: 0; width: 100%; height: 100%; }
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-action="add-to-cart"] > p {
+  left: 0; top: 0; width: 100%; height: 100%; display: grid; place-items: center; line-height: 1; text-align: center; }
+
+/* Foto Mawar & Blooming Tulip: potongan Figma yang sama, diskalakan ke lebar foto baru (239px) */
+[data-page="kategori-artificial"] .fit--desktop .product-row .mawar   { background-size: 310.5px 524.4px; background-position: -32.5px -112.8px; }
+[data-page="kategori-artificial"] .fit--desktop .product-row .mawar-2 { background-size: 262.1px 436.4px; background-position: -10.8px -30px; }
+/* Foto bouquet baru */
+.mawar-bouquet-2, .mawar-bouquet-3 { border-radius: 4px; background-size: cover; background-position: center; background-repeat: no-repeat; }
+.mawar-bouquet-2 { background-image: url(images/produk-af-BlushTropica.png); }
+.mawar-bouquet-3 { background-image: url(images/produk-af-Bloomingaurora.png); }
+
+/* Pilihan warna: lingkaran 24px di bawah nama produk */
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .swatches { position: relative; grid-column: 1 / -1; grid-row: 3; display: flex; gap: 6px; margin-top: 14px; }
+.swatch { display: block; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(32, 75, 112, .25); }   /* garis tipis agar warna putih tetap terlihat */
+.swatch--lavender          { background-color: #997AC5; }
+.swatch--bluewhite         { background-color: #B6DDF0; }
+.swatch--pastel-pink-white { background-color: #EEDEE1; }
+.swatch--red               { background-color: #C62828; }
+.swatch--lilac-pastel      { background-color: #DCD0FF; }
+.swatch--rose-red          { background-color: #DB151F; }
+.swatch--white             { background-color: #FFFFFF; }
+.swatch--magenta-white     { background-color: #F653A6; }
+.swatch--soft-pink-white   { background-color: #F4B4D3; }
+.swatch--pink-pastel       { background-color: #F6D7EA; }
+
+/* ============ Halaman: kategori-artificial – latar & MOBILE ============ */
+
+/* Latar halaman #EAF5FF (desktop dan mobile) */
+[data-page="kategori-artificial"],
+[data-page="kategori-artificial"] .kategori-af,
+[data-page="kategori-artificial"] .katalog-af { background-color: #EAF5FF; }
+
+/* Mobile (< 768px): area katalog antara header dan footer. Header dan isi footer tidak diubah;
+   footer & garis retro hanya digeser turun karena daftar produk kini lebih panjang (tinggi bingkai 1208). */
+@media (max-width: 767px) {
+  [data-page="kategori-artificial"] .katalog-af { height: 1208px; }
+  [data-page="kategori-artificial"] .fit--mobile .vertical-scroll-viewport-2 { height: 1076px; }
+  [data-page="kategori-artificial"] .fit--mobile .retro-line-6 { top: 1004px; }
+  [data-page="kategori-artificial"] .fit--mobile .footer-4 { top: 1032px; }
+
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row { display: flex; align-items: flex-start; }
+  [data-page="kategori-artificial"] .fit--mobile .product-row--single  { left: 29px; top: 74px; gap: 24px; }
+  [data-page="kategori-artificial"] .fit--mobile .product-row--bouquet { left: 32px; top: 408px; display: grid; grid-template-columns: repeat(2, 161px); gap: 21px; }
+  [data-page="kategori-artificial"] .fit--mobile .single-2  { top: 26px; }
+  [data-page="kategori-artificial"] .fit--mobile .bouquet-2 { top: 352px; }
+  [data-page="kategori-artificial"] .fit--mobile .product-row--single .card-product-blooming-tulip-2 { order: -1; }   /* Blooming Tulip di kiri */
+
+  /* Kartu: kolom [isi | tombol +], baris [foto, nama, warna, harga] */
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-product] {
+    position: relative; left: auto; top: auto; flex: none; overflow: visible; width: 161px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 25px; grid-template-rows: auto auto auto 1fr; column-gap: 6px; padding: 12px; }
+  [data-page="kategori-artificial"] .fit--mobile .product-row--single  [data-product] { height: 246px; }
+  [data-page="kategori-artificial"] .fit--mobile .product-row--bouquet [data-product] { height: 241px; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-product] > div:first-child { left: 0; top: 0; width: 100%; height: 100%; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-field="image"] {
+    position: relative; left: auto; top: auto; grid-column: 1 / -1; grid-row: 1; width: auto; height: 140px; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-field="name"] {
+    position: relative; left: auto; top: auto; grid-column: 1 / -1; grid-row: 2; width: auto; height: auto; margin-top: 12px; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-field="price"] {
+    position: relative; left: auto; top: auto; grid-column: 1; grid-row: 4; align-self: end; width: auto; height: auto; margin-bottom: 2px; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-action="add-to-cart"] {
+    position: relative; left: auto; top: auto; grid-column: 2; grid-row: 4; align-self: end; width: 25px; height: 25px; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-action="add-to-cart"] > div { left: 0; top: 0; width: 100%; height: 100%; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-action="add-to-cart"] > p {
+    left: 0; top: 0; width: 100%; height: 100%; display: grid; place-items: center; line-height: 1; text-align: center; }
+
+  /* Pilihan warna: lingkaran 11px */
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .swatches { position: relative; grid-column: 1 / -1; grid-row: 3; display: flex; gap: 3px; margin-top: 8px; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .swatch { width: 11px; height: 11px; border-radius: 50%; }
+}
+
+/* ============ Halaman: kategori-pipecleaner – latar, garis retro & DESKTOP (>= 768px): area katalog ============
+   Hanya area produk di antara header dan footer. Aturan kartu (Flex/Grid) dipakai bersama dengan
+   kategori-artificial (lihat blok sebelumnya); di sini hanya ukuran, posisi, dan warna khusus halaman ini. */
+
+/* Latar #EAF5FF dan garis retro #E07AE2 (desktop dan mobile) */
+[data-page="kategori-pipecleaner"],
+[data-page="kategori-pipecleaner"] .kategori-af,
+[data-page="kategori-pipecleaner"] .katalog-af { background-color: #EAF5FF; }
+[data-page="kategori-pipecleaner"] .retro-line-7,
+[data-page="kategori-pipecleaner"] .retro-line-8 { color: #E07AE2; }   /* kotak garis retro memakai currentColor */
+
+@media (min-width: 768px) {
+  /* Daftar produk lebih panjang: bingkai diperpanjang; footer & garis retro hanya digeser turun (isinya tidak diubah) */
+  [data-page="kategori-pipecleaner"] .kategori-af { height: 1997px; }
+  [data-page="kategori-pipecleaner"] .fit--desktop .retro-line-7 { top: 1749px; }
+  [data-page="kategori-pipecleaner"] .fit--desktop .footer-3 { top: 1777px; }
+}
+
+[data-page="kategori-pipecleaner"] .fit--desktop .product-row--single   { left: 67px; top: 298px; display: grid; grid-template-columns: repeat(4, 265px); gap: 35px 26px; }
+[data-page="kategori-pipecleaner"] .fit--desktop .product-row--bouquet  { left: 67px; top: 1291px; gap: 26px; }
+[data-page="kategori-pipecleaner"] .fit--desktop .single  { left: 69px; top: 217px; }   /* judul kategori, mengikuti posisi kartu */
+[data-page="kategori-pipecleaner"] .fit--desktop .bouquet { left: 69px; top: 1210px; }
+[data-page="kategori-pipecleaner"] .fit--desktop .product-row [data-product] { width: 265px; height: 390px; }
+[data-page="kategori-pipecleaner"] .fit--desktop .product-row [data-field="image"] { height: 220px; }
+
+/* Foto produk (latar bawaan memakai background-size: cover) */
+.mawar-pc-puff-daisy, .mawar-pc-puff-miniholo, .mawar-pc-blooming-tulip, .mawar-pc-tulip, .mawar-pc-cheerful-bloom {
+  border-radius: 4px; background-size: cover; background-position: center; background-repeat: no-repeat; }
+.mawar-pc-puff-daisy     { background-image: url(images/produk-pc-Puffdaisy.png); }
+.mawar-pc-puff-miniholo  { background-image: url(images/produk-pc-PuffMiniholo.png); }
+.mawar-pc-blooming-tulip { background-image: url(images/produk-pc-Bloomingtulip.png); }
+.mawar-pc-tulip          { background-image: url(images/produk-pc-Tulip.png); }
+.mawar-pc-cheerful-bloom { background-image: url(images/produk-pc-CheerfulBloom.png); }
+
+/* Warna swatch pipe cleaner */
+.swatch--pc-lavender   { background-color: #C2A7E7; }
+.swatch--pc-dusty-pink { background-color: #EFBBC7; }
+.swatch--pc-red        { background-color: #C80815; }
+.swatch--pc-yellow     { background-color: #F4E30D; }
+.swatch--pc-sunflower  { background-color: #FDBF1B; }
+
+
+/* ============ Halaman: kategori-pipecleaner – MOBILE (< 768px): area katalog ============
+   Kartu, swatch (11px), dan foto memakai aturan bersama dengan kategori-artificial (blok mobile di atas).
+   Di halaman ini kartu berada langsung di dalam .katalog-af, jadi koordinat = koordinat artificial + 132px (tinggi header).
+   Header dan isi footer tidak diubah; footer & garis retro hanya digeser turun karena daftar produk lebih panjang. */
+@media (max-width: 767px) {
+  [data-page="kategori-pipecleaner"] .katalog-af { height: 1467px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .retro-line-8 { top: 1395px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .footer-5 { top: 1423px; }
+
+  [data-page="kategori-pipecleaner"] .fit--mobile .product-row--single  { left: 29px; top: 206px; display: grid; grid-template-columns: repeat(2, 161px); gap: 24px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .product-row--bouquet { left: 32px; top: 1080px; display: grid; grid-template-columns: repeat(2, 161px); gap: 21px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .single-3  { top: 158px; }    /* judul kategori, mengikuti posisi kartu */
+  [data-page="kategori-pipecleaner"] .fit--mobile .bouquet-3 { top: 1024px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .product-row--single  [data-product] { height: 246px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .product-row--bouquet [data-product] { height: 241px; }
 }
