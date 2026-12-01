@@ -6230,9 +6230,9 @@ input, textarea { font: inherit; color: inherit; }
 /* Foto produk (latar bawaan memakai background-size: cover) */
 .mawar-pc-puff-daisy, .mawar-pc-puff-miniholo, .mawar-pc-blooming-tulip, .mawar-pc-tulip, .mawar-pc-cheerful-bloom {
   border-radius: 4px; background-size: cover; background-position: center; background-repeat: no-repeat; }
-.mawar-pc-puff-daisy     { background-image: url(images/produk-pc-Puffdaisy.png); }
+.mawar-pc-puff-daisy     { background-image: url(images/produk-pc-PuffDaisy.png); }
 .mawar-pc-puff-miniholo  { background-image: url(images/produk-pc-PuffMiniholo.png); }
-.mawar-pc-blooming-tulip { background-image: url(images/produk-pc-Bloomingtulip.png); }
+.mawar-pc-blooming-tulip { background-image: url(images/produk-pc-BloomingTulip.png); }
 .mawar-pc-tulip          { background-image: url(images/produk-pc-Tulip.png); }
 .mawar-pc-cheerful-bloom { background-image: url(images/produk-pc-CheerfulBloom.png); }
 
