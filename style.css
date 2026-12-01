@@ -3424,7 +3424,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 229.77px;
   height: 234.8px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-mawar.jpg);
+  background-image: url(images/produk-af-Mawar.png);
   background-size: 298.48px 504.13px;
   background-position: -31.23px -108.46px;
   background-repeat: no-repeat;
@@ -3514,7 +3514,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 229.77px;
   height: 231.45px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-blooming-tulip.jpg);
+  background-image: url(images/produk-af-BloomingTulip.png);
   background-size: 251.98px 419.51px;
   background-position: -10.4px -28.81px;
   background-repeat: no-repeat;
@@ -3609,7 +3609,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 229.77px;
   height: 234.8px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-sunny-sky-petals.jpg);
+  background-image: url(images/produk-af-Sunnyskypetal.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -3675,7 +3675,7 @@ input, textarea { font: inherit; color: inherit; }
 }
 
 .retro-line-5 {
-  color: #5e91b8;
+  color: var(--c-pink);
   left: -183px;
   top: 1295px;
   width: 1680px;
@@ -3893,7 +3893,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 137px;
   height: 140px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-mawar.jpg);
+  background-image: url(images/produk-af-Mawar.png);
   background-size: 177.97px 300.59px;
   background-position: -18.62px -64.67px;
   background-repeat: no-repeat;
@@ -3983,7 +3983,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 137px;
   height: 134px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-sunny-sky-petals.jpg);
+  background-image: url(images/produk-af-Sunnyskypetal.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -4049,7 +4049,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 137px;
   height: 138px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-blooming-tulip.jpg);
+  background-image: url(images/produk-af-BloomingTulip.png);
   background-size: 150.24px 250.13px;
   background-position: -6.2px -17.18px;
   background-repeat: no-repeat;
@@ -4154,7 +4154,7 @@ input, textarea { font: inherit; color: inherit; }
 }
 
 .retro-line-6 {
-  color: #5e91b8;
+  color: var(--c-pink);
   left: -9px;
   top: 670px;
   width: 420px;
@@ -4358,7 +4358,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 229.77px;
   height: 234.8px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-sunflower.jpg);
+  background-image: url(images/produk-pc-Sunflower.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -4384,7 +4384,7 @@ input, textarea { font: inherit; color: inherit; }
   width: 229.77px;
   height: 234.8px;
   border-radius: 4px 4px 4px 4px;
-  background-image: url(images/produk-happy-bloom.jpg);
+  background-image: url(images/produk-pc-HappyBloom.png);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -4396,11 +4396,11 @@ input, textarea { font: inherit; color: inherit; }
   width: 35px;
   height: 35px;
   border-radius: 50%;
-  background-color: #e07ae2;
+  background-color: var(--c-pink);
 }
 
 .retro-line-7 {
-  color: #5e91b8;
+  color: var(--c-pink);
   left: -183px;
   top: 1297px;
   width: 1680px;
@@ -4515,7 +4515,7 @@ input, textarea { font: inherit; color: inherit; }
 }
 
 .retro-line-8 {
-  color: #5e91b8;
+  color: var(--c-pink);
   left: -16px;
   top: 802px;
   width: 420px;
@@ -6103,7 +6103,7 @@ input, textarea { font: inherit; color: inherit; }
    Hanya area produk di antara header dan footer. Kartu disusun dengan Flex (baris) + Grid (isi kartu);
    aturan Figma lama (kelas .card-product-*, .mawar-*, .harga-* ...) dipakai juga oleh kategori-pipecleaner,
    jadi semua override di sini dibatasi ke [data-page="kategori-artificial"] dan varian desktop. */
-[data-page="kategori-artificial"] .fit--desktop .product-row { display: flex; align-items: flex-start; }
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row { display: flex; align-items: flex-start; }
 [data-page="kategori-artificial"] .fit--desktop .product-row--single  { left: 54px; top: 258px; gap: 23px; }
 [data-page="kategori-artificial"] .fit--desktop .product-row--bouquet { left: 48px; top: 806px; gap: 28px; }
 [data-page="kategori-artificial"] .fit--desktop .single  { top: 177px; }   /* judul kategori, mengikuti posisi kartu */
@@ -6111,7 +6111,7 @@ input, textarea { font: inherit; color: inherit; }
 [data-page="kategori-artificial"] .fit--desktop .product-row--single .card-product-blooming-tulip { order: -1; }   /* Blooming Tulip di kiri, sesuai desain */
 
 /* Kartu: kolom [isi | tombol +], baris [foto, nama, warna, harga] */
-[data-page="kategori-artificial"] .fit--desktop .product-row [data-product] {
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-product] {
   position: relative; left: auto; top: auto; flex: none; overflow: visible;
   display: grid; grid-template-columns: minmax(0, 1fr) 42px; grid-template-rows: auto auto auto 1fr; column-gap: 8px;
   padding: 20px 17px 17px;
@@ -6119,19 +6119,19 @@ input, textarea { font: inherit; color: inherit; }
 [data-page="kategori-artificial"] .fit--desktop .product-row--single  [data-product] { width: 273px; height: 417px; }
 [data-page="kategori-artificial"] .fit--desktop .product-row--bouquet [data-product] { width: 287px; height: 429.6px; padding-bottom: 20px; }
 /* latar kartu (div pertama) menutupi seluruh kartu; isi kartu diberi position: relative agar tampil di atasnya */
-[data-page="kategori-artificial"] .fit--desktop .product-row [data-product] > div:first-child { left: 0; top: 0; width: 100%; height: 100%; }
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-product] > div:first-child { left: 0; top: 0; width: 100%; height: 100%; }
 
-[data-page="kategori-artificial"] .fit--desktop .product-row [data-field="image"] {
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-field="image"] {
   position: relative; left: auto; top: auto; grid-column: 1 / -1; grid-row: 1; width: auto; height: 240px; }
 [data-page="kategori-artificial"] .fit--desktop .product-row--bouquet [data-field="image"] { height: 250px; }
-[data-page="kategori-artificial"] .fit--desktop .product-row [data-field="name"] {
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-field="name"] {
   position: relative; left: auto; top: auto; grid-column: 1 / -1; grid-row: 2; width: auto; height: auto; margin-top: 12px; }
-[data-page="kategori-artificial"] .fit--desktop .product-row [data-field="price"] {
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-field="price"] {
   position: relative; left: auto; top: auto; grid-column: 1; grid-row: 4; align-self: end; width: auto; height: auto; margin-bottom: 4px; }
-[data-page="kategori-artificial"] .fit--desktop .product-row [data-action="add-to-cart"] {
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-action="add-to-cart"] {
   position: relative; left: auto; top: auto; grid-column: 2; grid-row: 4; align-self: end; width: 42px; height: 42px; }
-[data-page="kategori-artificial"] .fit--desktop .product-row [data-action="add-to-cart"] > div { left: 0; top: 0; width: 100%; height: 100%; }
-[data-page="kategori-artificial"] .fit--desktop .product-row [data-action="add-to-cart"] > p {
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-action="add-to-cart"] > div { left: 0; top: 0; width: 100%; height: 100%; }
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .product-row [data-action="add-to-cart"] > p {
   left: 0; top: 0; width: 100%; height: 100%; display: grid; place-items: center; line-height: 1; text-align: center; }
 
 /* Foto Mawar & Blooming Tulip: potongan Figma yang sama, diskalakan ke lebar foto baru (239px) */
@@ -6139,11 +6139,11 @@ input, textarea { font: inherit; color: inherit; }
 [data-page="kategori-artificial"] .fit--desktop .product-row .mawar-2 { background-size: 262.1px 436.4px; background-position: -10.8px -30px; }
 /* Foto bouquet baru */
 .mawar-bouquet-2, .mawar-bouquet-3 { border-radius: 4px; background-size: cover; background-position: center; background-repeat: no-repeat; }
-.mawar-bouquet-2 { background-image: url(images/produk-blush-tropica.jpg); }
-.mawar-bouquet-3 { background-image: url(images/produk-blooming-aurora-bouquet.jpg); }
+.mawar-bouquet-2 { background-image: url(images/produk-af-BlushTropica.png); }
+.mawar-bouquet-3 { background-image: url(images/produk-af-Bloomingaurora.png); }
 
 /* Pilihan warna: lingkaran 24px di bawah nama produk */
-[data-page="kategori-artificial"] .fit--desktop .swatches { position: relative; grid-column: 1 / -1; grid-row: 3; display: flex; gap: 6px; margin-top: 14px; }
+:is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--desktop .swatches { position: relative; grid-column: 1 / -1; grid-row: 3; display: flex; gap: 6px; margin-top: 14px; }
 .swatch { display: block; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(32, 75, 112, .25); }   /* garis tipis agar warna putih tetap terlihat */
 .swatch--lavender          { background-color: #997AC5; }
 .swatch--bluewhite         { background-color: #B6DDF0; }
@@ -6171,7 +6171,7 @@ input, textarea { font: inherit; color: inherit; }
   [data-page="kategori-artificial"] .fit--mobile .retro-line-6 { top: 1004px; }
   [data-page="kategori-artificial"] .fit--mobile .footer-4 { top: 1032px; }
 
-  [data-page="kategori-artificial"] .fit--mobile .product-row { display: flex; align-items: flex-start; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row { display: flex; align-items: flex-start; }
   [data-page="kategori-artificial"] .fit--mobile .product-row--single  { left: 29px; top: 74px; gap: 24px; }
   [data-page="kategori-artificial"] .fit--mobile .product-row--bouquet { left: 32px; top: 408px; display: grid; grid-template-columns: repeat(2, 161px); gap: 21px; }
   [data-page="kategori-artificial"] .fit--mobile .single-2  { top: 26px; }
@@ -6179,25 +6179,84 @@ input, textarea { font: inherit; color: inherit; }
   [data-page="kategori-artificial"] .fit--mobile .product-row--single .card-product-blooming-tulip-2 { order: -1; }   /* Blooming Tulip di kiri */
 
   /* Kartu: kolom [isi | tombol +], baris [foto, nama, warna, harga] */
-  [data-page="kategori-artificial"] .fit--mobile .product-row [data-product] {
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-product] {
     position: relative; left: auto; top: auto; flex: none; overflow: visible; width: 161px;
     display: grid; grid-template-columns: minmax(0, 1fr) 25px; grid-template-rows: auto auto auto 1fr; column-gap: 6px; padding: 12px; }
   [data-page="kategori-artificial"] .fit--mobile .product-row--single  [data-product] { height: 246px; }
   [data-page="kategori-artificial"] .fit--mobile .product-row--bouquet [data-product] { height: 241px; }
-  [data-page="kategori-artificial"] .fit--mobile .product-row [data-product] > div:first-child { left: 0; top: 0; width: 100%; height: 100%; }
-  [data-page="kategori-artificial"] .fit--mobile .product-row [data-field="image"] {
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-product] > div:first-child { left: 0; top: 0; width: 100%; height: 100%; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-field="image"] {
     position: relative; left: auto; top: auto; grid-column: 1 / -1; grid-row: 1; width: auto; height: 140px; }
-  [data-page="kategori-artificial"] .fit--mobile .product-row [data-field="name"] {
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-field="name"] {
     position: relative; left: auto; top: auto; grid-column: 1 / -1; grid-row: 2; width: auto; height: auto; margin-top: 12px; }
-  [data-page="kategori-artificial"] .fit--mobile .product-row [data-field="price"] {
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-field="price"] {
     position: relative; left: auto; top: auto; grid-column: 1; grid-row: 4; align-self: end; width: auto; height: auto; margin-bottom: 2px; }
-  [data-page="kategori-artificial"] .fit--mobile .product-row [data-action="add-to-cart"] {
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-action="add-to-cart"] {
     position: relative; left: auto; top: auto; grid-column: 2; grid-row: 4; align-self: end; width: 25px; height: 25px; }
-  [data-page="kategori-artificial"] .fit--mobile .product-row [data-action="add-to-cart"] > div { left: 0; top: 0; width: 100%; height: 100%; }
-  [data-page="kategori-artificial"] .fit--mobile .product-row [data-action="add-to-cart"] > p {
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-action="add-to-cart"] > div { left: 0; top: 0; width: 100%; height: 100%; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .product-row [data-action="add-to-cart"] > p {
     left: 0; top: 0; width: 100%; height: 100%; display: grid; place-items: center; line-height: 1; text-align: center; }
 
   /* Pilihan warna: lingkaran 11px */
-  [data-page="kategori-artificial"] .fit--mobile .swatches { position: relative; grid-column: 1 / -1; grid-row: 3; display: flex; gap: 3px; margin-top: 8px; }
-  [data-page="kategori-artificial"] .fit--mobile .swatch { width: 11px; height: 11px; border-radius: 50%; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .swatches { position: relative; grid-column: 1 / -1; grid-row: 3; display: flex; gap: 3px; margin-top: 8px; }
+  :is([data-page="kategori-artificial"], [data-page="kategori-pipecleaner"]) .fit--mobile .swatch { width: 11px; height: 11px; border-radius: 50%; }
+}
+
+/* ============ Halaman: kategori-pipecleaner – latar, garis retro & DESKTOP (>= 768px): area katalog ============
+   Hanya area produk di antara header dan footer. Aturan kartu (Flex/Grid) dipakai bersama dengan
+   kategori-artificial (lihat blok sebelumnya); di sini hanya ukuran, posisi, dan warna khusus halaman ini. */
+
+/* Latar #EAF5FF dan garis retro #E07AE2 (desktop dan mobile) */
+[data-page="kategori-pipecleaner"],
+[data-page="kategori-pipecleaner"] .kategori-af,
+[data-page="kategori-pipecleaner"] .katalog-af { background-color: #EAF5FF; }
+[data-page="kategori-pipecleaner"] .retro-line-7,
+[data-page="kategori-pipecleaner"] .retro-line-8 { color: #E07AE2; }   /* kotak garis retro memakai currentColor */
+
+@media (min-width: 768px) {
+  /* Daftar produk lebih panjang: bingkai diperpanjang; footer & garis retro hanya digeser turun (isinya tidak diubah) */
+  [data-page="kategori-pipecleaner"] .kategori-af { height: 1997px; }
+  [data-page="kategori-pipecleaner"] .fit--desktop .retro-line-7 { top: 1749px; }
+  [data-page="kategori-pipecleaner"] .fit--desktop .footer-3 { top: 1777px; }
+}
+
+[data-page="kategori-pipecleaner"] .fit--desktop .product-row--single   { left: 67px; top: 298px; display: grid; grid-template-columns: repeat(4, 265px); gap: 35px 26px; }
+[data-page="kategori-pipecleaner"] .fit--desktop .product-row--bouquet  { left: 67px; top: 1291px; gap: 26px; }
+[data-page="kategori-pipecleaner"] .fit--desktop .single  { left: 69px; top: 217px; }   /* judul kategori, mengikuti posisi kartu */
+[data-page="kategori-pipecleaner"] .fit--desktop .bouquet { left: 69px; top: 1210px; }
+[data-page="kategori-pipecleaner"] .fit--desktop .product-row [data-product] { width: 265px; height: 390px; }
+[data-page="kategori-pipecleaner"] .fit--desktop .product-row [data-field="image"] { height: 220px; }
+
+/* Foto produk (latar bawaan memakai background-size: cover) */
+.mawar-pc-puff-daisy, .mawar-pc-puff-miniholo, .mawar-pc-blooming-tulip, .mawar-pc-tulip, .mawar-pc-cheerful-bloom {
+  border-radius: 4px; background-size: cover; background-position: center; background-repeat: no-repeat; }
+.mawar-pc-puff-daisy     { background-image: url(images/produk-pc-Puffdaisy.png); }
+.mawar-pc-puff-miniholo  { background-image: url(images/produk-pc-PuffMiniholo.png); }
+.mawar-pc-blooming-tulip { background-image: url(images/produk-pc-Bloomingtulip.png); }
+.mawar-pc-tulip          { background-image: url(images/produk-pc-Tulip.png); }
+.mawar-pc-cheerful-bloom { background-image: url(images/produk-pc-CheerfulBloom.png); }
+
+/* Warna swatch pipe cleaner */
+.swatch--pc-lavender   { background-color: #C2A7E7; }
+.swatch--pc-dusty-pink { background-color: #EFBBC7; }
+.swatch--pc-red        { background-color: #C80815; }
+.swatch--pc-yellow     { background-color: #F4E30D; }
+.swatch--pc-sunflower  { background-color: #FDBF1B; }
+
+
+/* ============ Halaman: kategori-pipecleaner – MOBILE (< 768px): area katalog ============
+   Kartu, swatch (11px), dan foto memakai aturan bersama dengan kategori-artificial (blok mobile di atas).
+   Di halaman ini kartu berada langsung di dalam .katalog-af, jadi koordinat = koordinat artificial + 132px (tinggi header).
+   Header dan isi footer tidak diubah; footer & garis retro hanya digeser turun karena daftar produk lebih panjang. */
+@media (max-width: 767px) {
+  [data-page="kategori-pipecleaner"] .katalog-af { height: 1486px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .retro-line-8 { top: 1414px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .footer-5 { top: 1442px; }
+
+  [data-page="kategori-pipecleaner"] .fit--mobile .product-row--single  { left: 29px; top: 206px; display: grid; grid-template-columns: repeat(2, 161px); gap: 24px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .product-row--bouquet { left: 32px; top: 1080px; display: grid; grid-template-columns: repeat(2, 161px); gap: 21px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .single-3  { top: 158px; }    /* judul kategori, mengikuti posisi kartu */
+  [data-page="kategori-pipecleaner"] .fit--mobile .bouquet-3 { top: 1024px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .product-row--single  [data-product] { height: 246px; }
+  [data-page="kategori-pipecleaner"] .fit--mobile .product-row--bouquet [data-product] { height: 241px; }
 }
