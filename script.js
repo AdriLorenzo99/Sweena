@@ -32,8 +32,10 @@ const Cart = {
   total() { return this.items.reduce((a, i) => a + i.qty * i.price, 0); }
 };
 const TRASH = '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Z"/></svg>';
+const CAT_NAME = { af: "Artificial Flower", pcf: "Pipe Cleaner Flower" };
+const catOf = i => CAT_NAME[String(i.id).split(":")[0]] || "";
 const lineHTML = i => `<div class="line"><div class="line__img" style="background-image:url(${esc(i.image)})"></div>
-  <div class="line__body"><b>${esc(i.name)}</b>${i.color ? `<small class="clr"><i style="background:${esc(i.hex || "#fff")}"></i>Warna: ${esc(i.color)}</small>` : ""}<small>${rupiah(i.price)}/Item</small>
+  <div class="line__body"><b>${esc(i.name)}</b>${catOf(i) ? `<small class="cat">${catOf(i)}</small>` : ""}${i.color ? `<small class="clr"><i style="background:${esc(i.hex || "#fff")}"></i>Warna: ${esc(i.color)}</small>` : ""}<small>${rupiah(i.price)}/Item</small>
   <div class="qty"><button data-action="dec" data-id="${esc(i.id)}" aria-label="Kurangi">−</button><span>${i.qty}</span><button data-action="inc" data-id="${esc(i.id)}" aria-label="Tambah">+</button></div></div>
   <div class="line__side"><button data-action="remove" data-id="${esc(i.id)}" aria-label="Hapus ${esc(i.name)}">${TRASH}</button><strong>${rupiah(i.price * i.qty)}</strong></div></div>`;
 const EMPTY = '<p class="empty">Keranjang masih kosong. Pilih produk di katalog dulu, ya.</p>';
